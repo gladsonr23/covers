@@ -1,0 +1,72 @@
+import type { Layer, PhotoTransform, Template } from '../types';
+import { applyFilters } from './filters';
+import { fitTextSize, wrapText } from './text';
+
+export interface PhotoInput { image: CanvasImageSource; width: number; height: number; transform?: PhotoTransform; }
+const resolve = (text: string, values: Record<string, string>) => text.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? '');
+
+export async function loadTemplateFonts(template: Template): Promise<void> {
+  const fonts = new Set(template.layers.flatMap(l => l.type === 'text' ? [`${l.weight} ${l.size}px "${l.fontFamily}"`] : []));
+  await Promise.all([...fonts].map(font => document.fonts.load(font)));
+}
+
+function roundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r = 0) {
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2));
+}
+
+function drawPhoto(ctx: CanvasRenderingContext2D, layer: Extract<Layer, {type:'photo'}>, photo: PhotoInput | null, renderScale: number) {
+  if (!photo) return;
+  ctx.save(); roundedRect(ctx, layer.x, layer.y, layer.w, layer.h, layer.radius); ctx.clip();
+  const base = layer.fit === 'contain' ? Math.min(layer.w / photo.width, layer.h / photo.height) : Math.max(layer.w / photo.width, layer.h / photo.height);
+  const photoScale = base * (photo.transform?.zoom ?? 1), dw = photo.width * photoScale, dh = photo.height * photoScale;
+  const dx = layer.x + (layer.w - dw) / 2 + (photo.transform?.x ?? 0) * layer.w;
+  const dy = layer.y + (layer.h - dh) / 2 + (photo.transform?.y ?? 0) * layer.h;
+  if (layer.filters?.length) {
+    const temp = document.createElement('canvas');
+    temp.width = Math.max(1, Math.round(layer.w * renderScale)); temp.height = Math.max(1, Math.round(layer.h * renderScale));
+    const tc = temp.getContext('2d')!;
+    tc.drawImage(photo.image, (dx - layer.x) * renderScale, (dy - layer.y) * renderScale, dw * renderScale, dh * renderScale);
+    tc.putImageData(applyFilters(tc.getImageData(0, 0, temp.width, temp.height), layer.filters), 0, 0);
+    ctx.drawImage(temp, layer.x, layer.y, layer.w, layer.h);
+  } else ctx.drawImage(photo.image, dx, dy, dw, dh);
+  ctx.restore();
+}
+
+export function renderTemplate(template: Template, values: Record<string, string>, photo: PhotoInput | null, ctx: CanvasRenderingContext2D, scale = 1): void {
+  const c = ctx.canvas;
+  ctx.save(); ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.clearRect(0, 0, template.width, template.height);
+  // Canvas dimensions are pixel-scaled; use logical template coordinates.
+  const target = c as HTMLCanvasElement;
+  if (target.width !== template.width * scale || target.height !== template.height * scale) { target.width = Math.round(template.width * scale); target.height = Math.round(template.height * scale); ctx.setTransform(scale, 0, 0, scale, 0, 0); }
+  for (const layer of template.layers) {
+    if (layer.type === 'rect') { ctx.fillStyle = layer.fill; ctx.fillRect(layer.x ?? 0, layer.y ?? 0, layer.w ?? template.width, layer.h ?? template.height); }
+    else if (layer.type === 'gradient') {
+      const g = ctx.createLinearGradient(layer.x, layer.y, layer.angle === 90 ? layer.x : layer.x + layer.w, layer.angle === 90 ? layer.y + layer.h : layer.y);
+      g.addColorStop(0, layer.from); g.addColorStop(1, layer.to); ctx.fillStyle = g; ctx.fillRect(layer.x, layer.y, layer.w, layer.h);
+    } else if (layer.type === 'photo') drawPhoto(ctx, layer, photo, scale);
+    else if (layer.type === 'text') {
+      const content = resolve(layer.content, values); const maxWidth = layer.maxWidth ?? template.width;
+      const size = fitTextSize(ctx, content, layer, maxWidth);
+      ctx.font = `${layer.weight} ${size}px "${layer.fontFamily}"`; ctx.fillStyle = layer.color; ctx.textAlign = layer.align;
+      ctx.textBaseline = 'top';
+      const lines = wrapText(ctx, content, maxWidth), step = size * (layer.lineHeight ?? 1.2);
+      lines.forEach((line, index) => {
+        if (layer.letterSpacing && 'letterSpacing' in ctx) ctx.letterSpacing = `${layer.letterSpacing}px`;
+        ctx.fillText(line, layer.x, layer.y + index * step, maxWidth);
+      });
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+    } else if (layer.type === 'overlay') {
+      if (layer.vignette) {
+        const g = ctx.createRadialGradient(template.width / 2, template.height / 2, template.width * 0.2, template.width / 2, template.height / 2, template.width * 0.72);
+        g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${layer.vignette})`); ctx.fillStyle = g; ctx.fillRect(0, 0, template.width, template.height);
+      }
+      if (layer.noise) {
+        const noise = document.createElement('canvas'); noise.width = 256; noise.height = 256;
+        const nc = noise.getContext('2d')!, data = nc.createImageData(256, 256);
+        let state = 42; for (let i = 0; i < data.data.length; i += 4) { state = (state * 1664525 + 1013904223) >>> 0; const v = (state >>> 24); data.data[i] = data.data[i + 1] = data.data[i + 2] = v; data.data[i + 3] = Math.round(layer.noise * 255); }
+        nc.putImageData(data, 0, 0); ctx.fillStyle = ctx.createPattern(noise, 'repeat')!; ctx.fillRect(0, 0, template.width, template.height);
+      }
+    }
+  }
+  ctx.restore();
+}
