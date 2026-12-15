@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="crown" viewBox="0 0 100 100">
+      <path d="M15 68 9 29l23 21 18-37 18 37 23-21-6 39-8 7H23z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M20 82h60M23 70h54" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="9" cy="26" r="4" fill="currentColor"/><circle cx="50" cy="10" r="4" fill="currentColor"/><circle cx="91" cy="26" r="4" fill="currentColor"/>
+    </symbol>
+    <symbol id="fleur-de-lis" viewBox="0 0 100 100">
+      <path d="M50 9c-9 13-12 21-8 29 3 6 10 8 8 17-3-8-10-12-16-8-6 5-1 14 11 17-8 7-13 14-12 22 1 8 7 13 17 16 10-3 16-8 17-16 1-8-4-15-12-22 12-3 17-12 11-17-6-4-13 0-16 8-2-9 5-11 8-17 4-8 1-16-8-29z" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linejoin="round"/>
+      <path d="M50 37v62M32 64h36" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="laurel-branch" viewBox="0 0 100 100">
+      <path d="M16 88Q51 48 85 14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      <path d="M24 78Q11 70 13 57q13 2 17 13M35 66Q21 57 24 44q14 4 18 14M47 53Q36 43 41 31q12 5 15 14M59 40Q51 28 59 18q10 8 10 17M34 68Q43 78 54 72q-6-12-17-12M47 55Q58 64 68 56q-8-10-18-9M60 42Q72 49 81 39q-9-9-18-8" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="sunburst" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="15" fill="none" stroke="currentColor" stroke-width="3"/>
+      <circle cx="50" cy="50" r="5" fill="currentColor"/>
+      <path d="M50 5v24M50 71v24M5 50h24M71 50h24M18 18l17 17M65 65l17 17M82 18 65 35M35 65 18 82M31 8l8 22M61 70l8 22M8 31l22 8M70 61l22 8M69 8l-8 22M39 70l-8 22M92 31l-22 8M30 61l-22 8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="eight-point-star" viewBox="0 0 100 100">
+      <path d="m50 5 10 33 28-20-20 28 33 10-33 10 20 28-28-20-10 33-10-33-28 20 20-28L0 56l33-10L13 18l28 20z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+      <circle cx="50" cy="50" r="6" fill="currentColor"/>
+    </symbol>
+    <symbol id="scroll-corner" viewBox="0 0 100 100">
+      <path d="M11 90V56c0-25 15-43 38-43 17 0 27 11 27 24 0 12-8 20-18 20-8 0-14-5-14-12 0-6 4-10 10-10M12 71h19c14 0 21-7 21-19M29 90V78c0-9-5-14-17-14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="m54 13 10 3-7 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="wax-seal" viewBox="0 0 100 100">
+      <path d="m50 6 7 6 9-2 5 8 9 2 2 9 8 5-2 9 6 7-6 7 2 9-8 5-2 9-9 2-5 8-9-2-7 6-7-6-9 2-5-8-9-2-2-9-8-5 2-9-6-7 6-7-2-9 8-5 2-9 9-2 5-8 9 2z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+      <circle cx="50" cy="50" r="24" fill="none" stroke="currentColor" stroke-width="2.5"/>
+      <path d="m50 31 5 13 13 6-13 5-5 13-5-13-13-5 13-6z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="filigree-divider" viewBox="0 0 300 42">
+      <path d="M4 21h91c18 0 19-13 34-13 9 0 14 5 14 13s-5 13-14 13c-15 0-16-13-34-13M296 21h-91c-18 0-19-13-34-13-9 0-14 5-14 13s5 13 14 13c15 0 16-13 34-13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="m150 5 5 11 11 5-11 5-5 11-5-11-11-5 11-5z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="114" cy="21" r="2.6" fill="currentColor"/><circle cx="186" cy="21" r="2.6" fill="currentColor"/>
+    </symbol>
+    <symbol id="corner-bracket" viewBox="0 0 100 100">
+      <path d="M12 69V28q0-16 17-16h42M14 44q13-1 19-12t18-13M24 68q-1-15 10-21t14-16M12 87h40q17 0 17-17V29" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M22 22q8 6 8 14M20 34q7 7 15 6M62 19q5 5 11 5M64 79q-7-7-15-6M78 67q-6-8-14-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
