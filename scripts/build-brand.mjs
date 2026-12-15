@@ -14,17 +14,16 @@ const semibold = opentype.parse(fs.readFileSync(path.join(fontDir, 'inter-latin-
 const medium = opentype.parse(fs.readFileSync(path.join(fontDir, 'inter-latin-500-normal.woff')));
 
 const colors = {
-  darkBackground: '#0B0806',
-  lightBackground: '#F1E4C3',
-  bone: '#F1E4C3',
-  ink: '#0B0806',
-  ruby: '#B3122B',
+  darkBackground: '#1B0F1C',
+  lightBackground: '#F2E4BD',
+  paper: '#F2E4BD',
+  ink: '#1B0F1C',
+  tomato: '#E1342A',
 };
 const palettes = {
-  dark: { background: colors.darkBackground, text: colors.bone, stem: colors.bone, ring: 'url(#metallic-gold)', dot: colors.ruby },
-  light: { background: colors.lightBackground, text: colors.ink, stem: colors.ink, ring: 'url(#metallic-gold)', dot: colors.ruby },
+  dark: { background: colors.darkBackground, text: colors.paper, stem: colors.paper, ring: colors.paper, dot: colors.tomato },
+  light: { background: colors.lightBackground, text: colors.ink, stem: colors.ink, ring: colors.ink, dot: colors.tomato },
 };
-const goldDefinition = '<linearGradient id="metallic-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7A5A12"/><stop offset="24%" stop-color="#D9B650"/><stop offset="48%" stop-color="#FFF1B8"/><stop offset="72%" stop-color="#B8902A"/><stop offset="100%" stop-color="#6B4E0E"/></linearGradient>';
 
 const geometry = {
   stemX: 14,
@@ -70,16 +69,16 @@ function lockupContents(palette) {
 }
 
 function lockupSvg(palette) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="340" height="110" viewBox="0 0 340 110" role="img" aria-label="Pressed"><defs>${goldDefinition}</defs>${lockupContents(palette)}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="340" height="110" viewBox="0 0 340 110" role="img" aria-label="Pressed">${lockupContents(palette)}</svg>`;
 }
 
 function markSvg(palette, { dot = true, ringStroke = geometry.ringStroke, stemWidth = geometry.stemWidth } = {}) {
   const markup = pMarkMarkup(palette, { dot, ringStroke, stemWidth });
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="61" height="82" viewBox="10 20 61 82" role="img" aria-label="Pressed p mark"><defs>${goldDefinition}</defs>${markup}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="61" height="82" viewBox="10 20 61 82" role="img" aria-label="Pressed p mark">${markup}</svg>`;
 }
 
 function faviconSvg() {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="61" height="82" viewBox="10 20 61 82" role="img" aria-label="Pressed p mark"><defs>${goldDefinition}</defs>${pMarkMarkup(palettes.dark, { dot: false, ringStroke: 13, stemWidth: 13 })}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="61" height="82" viewBox="10 20 61 82" role="img" aria-label="Pressed p mark">${pMarkMarkup(palettes.dark, { dot: false, ringStroke: 13, stemWidth: 13 })}</svg>`;
 }
 
 function appIconSvg(size) {
@@ -87,7 +86,7 @@ function appIconSvg(size) {
   const markWidth = markHeight * (61 / 82);
   const x = (size - markWidth) / 2;
   const y = (size - markHeight) / 2;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><rect width="100%" height="100%" fill="${colors.darkBackground}"/><svg x="${x}" y="${y}" width="${markWidth}" height="${markHeight}" viewBox="10 20 61 82" preserveAspectRatio="xMidYMid meet"><defs>${goldDefinition}</defs>${pMarkMarkup(palettes.dark)}</svg></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><rect width="100%" height="100%" fill="${colors.darkBackground}"/><svg x="${x}" y="${y}" width="${markWidth}" height="${markHeight}" viewBox="10 20 61 82" preserveAspectRatio="xMidYMid meet">${pMarkMarkup(palettes.dark)}</svg></svg>`;
 }
 
 function ogImageSvg() {
@@ -98,8 +97,8 @@ function ogImageSvg() {
   const taglineSize = 36;
   const taglineWidth = medium.getAdvanceWidth(tagline, taglineSize, { kerning: true });
   const taglineX = (1200 - taglineWidth) / 2;
-  const taglinePaths = outlinedText(medium, tagline, taglineX, 448, taglineSize, 0, colors.bone);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><defs>${goldDefinition}</defs><rect width="1200" height="630" fill="${colors.darkBackground}"/><g transform="translate(${logoX} ${logoY}) scale(${scale})">${lockupContents(palettes.dark)}</g>${taglinePaths.markup}</svg>`;
+  const taglinePaths = outlinedText(medium, tagline, taglineX, 448, taglineSize, 0, colors.paper);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="${colors.darkBackground}"/><g transform="translate(${logoX} ${logoY}) scale(${scale})">${lockupContents(palettes.dark)}</g>${taglinePaths.markup}</svg>`;
 }
 
 async function writePng(filePath, svg, background) {

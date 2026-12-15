@@ -3,12 +3,10 @@ import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
 import '@fontsource/inter/800.css';
-import '@fontsource/playfair-display/400.css';
-import '@fontsource/playfair-display/400-italic.css';
-import '@fontsource/playfair-display/600.css';
-import '@fontsource/cinzel/400.css';
-import '@fontsource/cinzel/500.css';
-import '@fontsource/cinzel/600.css';
+import '@fontsource/bangers/400.css';
+import '@fontsource/anton/400.css';
+import '@fontsource/comic-neue/400.css';
+import '@fontsource/comic-neue/700.css';
 import './style.css';
 import { templates, getTemplate } from './templates';
 import { renderTemplate, loadTemplateFonts, type PhotoInput } from './engine/render';
@@ -27,8 +25,8 @@ let pinchStart: { distance: number; zoom: number } | null = null;
 let previewFrame = 0;
 
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]!));
-const motif = (id: string, className = 'motif', viewBox = '0 0 100 100') => `<svg class="${className}" viewBox="${viewBox}" aria-hidden="true" focusable="false"><use href="/brand/gallery-motifs.svg#${id}"></use></svg>`;
-const footerMarkup = () => `<footer class="gallery-footer"><svg class="footer-divider" viewBox="0 0 300 42" aria-hidden="true"><use href="/brand/gallery-motifs.svg#filigree-divider"></use></svg><div class="footer-copy"><span>Pressed is a fan-made tool. Not affiliated with any artist, label or studio.</span><span>© ${new Date().getFullYear()} Your Name</span></div></footer>`;
+const printDefs = `<svg class="comic-defs" aria-hidden="true" focusable="false"><defs><filter id="rough-ink" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="1" seed="11" result="roughness"/><feDisplacementMap in="SourceGraphic" in2="roughness" scale="2.5" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>`;
+const footerMarkup = () => `<footer class="gallery-footer"><div class="footer-copy"><span>Pressed is a fan-made tool. Not affiliated with any artist, label or studio.</span><span>© ${new Date().getFullYear()} Your Name</span></div></footer>`;
 const sample = (): PhotoInput => {
   const canvas = document.createElement('canvas'); canvas.width = 600; canvas.height = 760;
   const ctx = canvas.getContext('2d')!;
@@ -43,15 +41,21 @@ const sample = (): PhotoInput => {
 function renderHome() {
   active = null;
   app.innerHTML = `<div class="gallery-screen home-screen">
-    <div class="sunburst-field" aria-hidden="true">${motif('sunburst', 'sunburst-art')}</div>
-    <header class="topbar gallery-banner"><svg class="banner-corner banner-corner-left" viewBox="0 0 100 100" aria-hidden="true"><use href="/brand/gallery-motifs.svg#corner-bracket"></use></svg><a class="brand" href="#" aria-label="Pressed home"><img class="brand-lockup" src="/brand/logo-wordmark-dark.svg" alt="Pressed"></a><span class="local-note"><span class="status-dot"></span> Your photos stay on this device</span><svg class="banner-corner banner-corner-right" viewBox="0 0 100 100" aria-hidden="true"><use href="/brand/gallery-motifs.svg#corner-bracket"></use></svg></header>
+    ${printDefs}
+    <header class="topbar gallery-banner"><a class="brand" href="#" aria-label="Pressed home"><img class="brand-lockup" src="/brand/logo-wordmark-light.svg" alt="Pressed"></a><span class="local-note"><span class="status-dot"></span> Your photos stay on this device</span></header>
     <div class="marquee-ribbon" aria-label="Press your own. Make it loud. Make it yours."><div class="marquee-track" aria-hidden="true">${Array.from({ length: 3 }, () => `<span>PRESS YOUR OWN <b>✦</b> MAKE IT LOUD <b>✦</b> MAKE IT YOURS <b>✦</b></span>`).join('')}</div></div>
-    <main class="home"><section class="hero-gallery">${motif('crown', 'hero-crown')}
-      <div class="hero-laurels" aria-hidden="true">${motif('laurel-branch', 'laurel-left')}${motif('laurel-branch', 'laurel-right')}</div>
-      <p class="eyebrow hero-kicker">A LITTLE CREATIVE SPACE</p><h1 class="hero-title"><span>Make a cover.</span><em>Make it yours.</em></h1><p class="intro-copy">Make cover art in your browser, with your photos and your point of view.</p><a class="hero-cta" href="#template-gallery">${motif('wax-seal', 'cta-seal')}<span>Choose your canvas</span>${motif('eight-point-star', 'cta-star')}</a>
+    <main class="home"><section class="hero-gallery">
+      <p class="eyebrow hero-kicker">A LITTLE CREATIVE SPACE</p>
+      <div class="hero-comic-panel">
+        <svg class="hero-burst-art" viewBox="0 0 900 600" aria-hidden="true" focusable="false"><defs><pattern id="hero-halftone" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="var(--pop-blue)"/></pattern></defs><polygon class="hero-burst-color" points="450,25 521,81 611,77 636,165 712,215 680,300 712,385 636,435 611,523 521,519 450,575 379,519 289,523 264,435 188,385 220,300 188,215 264,165 289,77 379,81"/><polygon class="hero-burst-shape" points="450,25 521,81 611,77 636,165 712,215 680,300 712,385 636,435 611,523 521,519 450,575 379,519 289,523 264,435 188,385 220,300 188,215 264,165 289,77 379,81"/><polygon class="hero-burst-dots" points="450,25 521,81 611,77 636,165 712,215 680,300 712,385 636,435 611,523 521,519 450,575 379,519 289,523 264,435 188,385 220,300 188,215 264,165 289,77 379,81" fill="url(#hero-halftone)"/></svg>
+        <span class="hero-sticker sticker-new" aria-hidden="true">NEW!</span><span class="hero-sticker sticker-free" aria-hidden="true">FREE!</span>
+        <h1 class="hero-title"><span class="lettering" data-copy="PRESS YOUR">PRESS YOUR</span><span class="lettering" data-copy="OWN!">OWN!</span></h1>
+      </div>
+      <p class="intro-copy">Make cover art in your browser, with your photos and your point of view.</p><a class="hero-cta" href="#template-gallery"><span>Choose your canvas</span><span class="cta-mark" aria-hidden="true">↘</span></a>
     </section>
-    <div class="section-heading" id="template-gallery"><div><div class="section-ornament">${motif('eight-point-star', 'heading-star')}<span class="eyebrow">THE COLLECTION</span>${motif('eight-point-star', 'heading-star')}</div><h2>Pick a canvas</h2></div><span class="template-count">${templates.length} templates</span></div>
-    <div class="template-grid">${templates.map(t => `<button class="template-card" data-template="${t.id}" aria-label="Create with ${escapeHtml(t.name)}"><span class="thumb-wrap"><span class="thumb-mat"><canvas data-thumb="${t.id}" aria-hidden="true"></canvas><span class="card-arrow" aria-hidden="true">↗</span></span>${motif('corner-bracket', 'frame-corner frame-corner-tl')}${motif('corner-bracket', 'frame-corner frame-corner-tr')}${motif('corner-bracket', 'frame-corner frame-corner-bl')}${motif('corner-bracket', 'frame-corner frame-corner-br')}</span><span class="card-meta">${motif('fleur-de-lis', 'plaque-flourish plaque-flourish-left')}<span class="plaque-copy"><span class="card-title">${escapeHtml(t.name)}</span><span class="card-sub">3000 × 3000 · Square</span></span>${motif('fleur-de-lis', 'plaque-flourish plaque-flourish-right')}</span></button>`).join('')}</div>
+    <div class="city-divider" aria-hidden="true"></div>
+    <div class="section-heading" id="template-gallery"><div><div class="section-ornament"><span class="eyebrow">THE COLLECTION</span></div><h2>Pick a canvas</h2></div><span class="template-count">${templates.length} templates</span></div>
+    <div class="template-grid">${templates.map((t, index) => `<button class="template-card" data-template="${t.id}" aria-label="Create with ${escapeHtml(t.name)}"><span class="thumb-wrap"><span class="thumb-mat"><canvas data-thumb="${t.id}" aria-hidden="true"></canvas><span class="card-arrow" aria-hidden="true">↗</span></span></span><span class="card-meta"><span class="panel-number" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span><span class="plaque-copy"><span class="card-title">${escapeHtml(t.name)}</span><span class="card-sub">3000 × 3000 · Square</span></span><span class="panel-stamp" aria-hidden="true">✦</span></span></button>`).join('')}</div>
     </main>${footerMarkup()}</div>`;
   const demo = sample();
   for (const t of templates) void loadTemplateFonts(t).then(() => {
@@ -77,14 +81,14 @@ function renderEditor() {
   if (!active) return;
   const t = active;
   const hasGrain = t.layers.some(layer => layer.type === 'overlay' && Boolean(layer.noise));
-  app.innerHTML = `<div class="gallery-screen editor-screen"><header class="topbar gallery-banner editor-topbar"><svg class="banner-corner banner-corner-left" viewBox="0 0 100 100" aria-hidden="true"><use href="/brand/gallery-motifs.svg#corner-bracket"></use></svg><button class="back-button" id="back" aria-label="Back to templates">← <span>Templates</span></button><a class="brand editor-brand" href="#" aria-label="Pressed home"><img class="brand-mark" src="/brand/logo-mark.svg" alt=""></a><span class="local-note"><span class="status-dot"></span> Saved on your device</span><svg class="banner-corner banner-corner-right" viewBox="0 0 100 100" aria-hidden="true"><use href="/brand/gallery-motifs.svg#corner-bracket"></use></svg></header>
-  <main class="editor"><section class="stage" aria-label="Cover preview"><div class="painting-frame">${motif('corner-bracket', 'painting-corner painting-corner-tl')}${motif('corner-bracket', 'painting-corner painting-corner-tr')}${motif('corner-bracket', 'painting-corner painting-corner-bl')}${motif('corner-bracket', 'painting-corner painting-corner-br')}<div class="canvas-shell" id="canvas-shell"><canvas id="preview" aria-label="Live cover preview"></canvas><div class="empty-hint" id="empty-hint" hidden>${motif('wax-seal', 'empty-seal')}<span>Drop a photo here<br>or choose one below</span></div></div></div><div class="preview-caption"><span><span class="preview-dot"></span> LIVE PREVIEW</span><span>Square · 3000 × 3000 px</span></div></section>
-  <aside class="panel">${motif('corner-bracket', 'panel-corner panel-corner-tl')}${motif('corner-bracket', 'panel-corner panel-corner-tr')}${motif('corner-bracket', 'panel-corner panel-corner-bl')}${motif('corner-bracket', 'panel-corner panel-corner-br')}<div class="panel-head"><div class="panel-crown">${motif('crown', 'panel-crown-icon')}<p class="eyebrow">YOUR CANVAS</p>${motif('crown', 'panel-crown-icon')}</div><h1>${escapeHtml(t.name)}</h1><p>Make it feel like yours.</p></div>
-  <div class="control-section photo-control"><div class="control-label-row"><span class="control-heading">${motif('eight-point-star', 'control-star')}<label for="photo-file">Your photo</label></span><span class="micro-note" id="photo-state">Sample preview</span></div><input class="visually-hidden" type="file" id="photo-file" accept="image/*" capture="environment"><label class="upload-zone" id="upload-zone" for="photo-file"><span class="upload-icon">↑</span><span><strong>Choose a photo</strong><small>or drop one here · JPG, PNG, WebP</small></span><span class="upload-arrow">↗</span>${motif('scroll-corner', 'upload-flourish')}</label>
-  <div class="zoom-row"><span class="control-heading">${motif('eight-point-star', 'control-star')}<label for="zoom">Photo zoom</label></span><button class="text-button" id="reset-photo" type="button">Reset</button></div><input id="zoom" class="range" type="range" min="1" max="3" step="0.01" value="1" aria-label="Photo zoom"><p class="helper-text">Drag the preview to reposition</p></div>
+  app.innerHTML = `<div class="gallery-screen editor-screen">${printDefs}<header class="topbar gallery-banner editor-topbar"><button class="back-button" id="back" aria-label="Back to templates">← <span>Templates</span></button><a class="brand editor-brand" href="#" aria-label="Pressed home"><img class="brand-mark" src="/brand/logo-mark.svg" alt=""></a><span class="local-note"><span class="status-dot"></span> Saved on your device</span></header>
+  <main class="editor"><section class="stage" aria-label="Cover preview"><div class="painting-frame"><div class="canvas-shell" id="canvas-shell"><canvas id="preview" aria-label="Live cover preview"></canvas><div class="empty-hint" id="empty-hint" hidden><span class="empty-burst" aria-hidden="true">✦</span><span>Drop a photo here<br>or choose one below</span></div></div></div><div class="preview-caption"><span><span class="preview-dot"></span> LIVE PREVIEW</span><span>Square · 3000 × 3000 px</span></div></section>
+  <aside class="panel"><div class="panel-head"><p class="eyebrow">YOUR CANVAS</p><h1>${escapeHtml(t.name)}</h1><p>Make it feel like yours.</p></div>
+  <div class="control-section photo-control"><div class="control-label-row"><span class="control-heading"><label for="photo-file">Your photo</label></span><span class="micro-note" id="photo-state">Sample preview</span></div><input class="visually-hidden" type="file" id="photo-file" accept="image/*" capture="environment"><label class="upload-zone" id="upload-zone" for="photo-file"><span class="upload-icon" aria-hidden="true">↑</span><span><strong>Choose a photo</strong><small>or drop one here · JPG, PNG, WebP</small></span><span class="upload-arrow" aria-hidden="true">↗</span></label>
+  <div class="zoom-row"><span class="control-heading"><label for="zoom">Photo zoom</label></span><button class="text-button" id="reset-photo" type="button">Reset</button></div><input id="zoom" class="range" type="range" min="1" max="3" step="0.01" value="1" aria-label="Photo zoom"><p class="helper-text">Drag the preview to reposition</p></div>
   <div class="field-list">${t.fields.map(field => field.type === 'color' ? `<div class="field-row color-field"><label for="field-${field.id}">${escapeHtml(field.label)}</label><input id="field-${field.id}" data-field="${field.id}" type="color" value="${escapeHtml(values[field.id] ?? field.defaultValue)}" aria-label="${escapeHtml(field.label)}"></div>` : `<div class="field-row"><label for="field-${field.id}">${escapeHtml(field.label)}</label><input id="field-${field.id}" data-field="${field.id}" type="text" maxlength="100" value="${escapeHtml(values[field.id] ?? field.defaultValue)}"></div>`).join('')}</div>
-  ${hasGrain ? `<div class="control-section filter-control"><div class="control-label-row"><span class="control-heading">${motif('eight-point-star', 'control-star')}<label for="grain">Film grain</label></span><span class="micro-note" id="grain-value">12%</span></div><input id="grain" class="range" type="range" min="0" max="35" value="12" aria-label="Film grain strength"></div>` : ''}
-  <button class="download-button" id="download">${motif('wax-seal', 'download-seal')}<span>Download PNG</span><span class="download-icon">↓</span></button><p class="privacy-note"><span>◉</span> Made in your browser. Nothing is uploaded.</p><div class="error-message" id="error" role="alert" hidden></div></aside></main>
+  ${hasGrain ? `<div class="control-section filter-control"><div class="control-label-row"><span class="control-heading"><label for="grain">Film grain</label></span><span class="micro-note" id="grain-value">12%</span></div><input id="grain" class="range" type="range" min="0" max="35" value="12" aria-label="Film grain strength"></div>` : ''}
+  <button class="download-button" id="download"><span data-copy="Download PNG">Download PNG</span><span class="download-icon">↓</span></button><div class="pow-feedback" id="pow" role="status" aria-live="polite" hidden><svg class="pow-burst-art" viewBox="0 0 180 130" aria-hidden="true"><polygon points="90,3 108,29 140,12 140,43 175,47 153,69 177,94 143,94 135,126 108,103 83,128 70,99 37,115 45,83 8,72 39,57 20,27 57,35 68,6" fill="var(--mustard)" stroke="var(--ink)" stroke-width="7"/></svg><span>POW!</span></div><p class="privacy-note"><span>◉</span> Made in your browser. Nothing is uploaded.</p><div class="error-message" id="error" role="alert" hidden></div></aside></main>
   ${footerMarkup()}</div>`;
   const canvas = app.querySelector<HTMLCanvasElement>('#preview')!;
   const shell = app.querySelector<HTMLElement>('#canvas-shell')!;
@@ -166,6 +170,7 @@ function renderEditor() {
       const url = URL.createObjectURL(blob), a = document.createElement('a'), now = new Date();
       const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
       a.href = url; a.download = `pressed-${active.id}-${date}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showPow();
     } catch (error) { console.error('Pressed PNG export failed.', error); showError(error instanceof Error ? error.message : 'Could not export this cover.'); }
     finally { busy = false; button.disabled = false; button.querySelector('span')!.textContent = 'Download PNG'; }
   });
@@ -200,7 +205,16 @@ async function usePhoto(file: File, redraw: () => void) {
   } catch (error) { console.error('Pressed could not process the selected photo.', error); showError(error instanceof Error ? error.message : 'Could not load this image.'); }
 }
 function cleanupPhoto() { if (photoUrl) URL.revokeObjectURL(photoUrl); photoUrl = null; }
-function showError(message: string) { const el = app.querySelector<HTMLElement>('#error'); if (el) { el.innerHTML = `${motif('wax-seal', 'error-seal')}<span>${escapeHtml(message)}</span>`; el.hidden = false; } }
+function showError(message: string) { const el = app.querySelector<HTMLElement>('#error'); if (el) { el.innerHTML = `<span class="error-mark" aria-hidden="true">!</span><span>${escapeHtml(message)}</span>`; el.hidden = false; } }
+function showPow() {
+  const burst = app.querySelector<HTMLElement>('#pow');
+  if (!burst) return;
+  burst.hidden = false;
+  burst.classList.remove('is-visible');
+  void burst.offsetWidth;
+  burst.classList.add('is-visible');
+  window.setTimeout(() => { burst.classList.remove('is-visible'); burst.hidden = true; }, 950);
+}
 
 window.addEventListener('beforeunload', cleanupPhoto);
 renderHome();

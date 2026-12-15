@@ -46,10 +46,10 @@ The editor discovers controls and renders thumbnails from the registry. No rende
 
 The outlined dark and light lockups are `logo-wordmark-dark.svg` and `logo-wordmark-light.svg` in `public/brand`. `logo-mark.svg` contains the record-letter p mark, and `favicon.svg` is its simplified small-size version. App icons are `apple-touch-icon.png`, `icon-192.png`, and `icon-512.png`. Social previews use `og-image.png`.
 
-Dark and light PNG previews of the lockup and mark at 16, 32, and 128 pixels are in `public/brand/previews`. The original gallery motifs and SVG textures are in `public/brand/gallery-motifs.svg` and the `gallery-*.svg` files. Regenerate the outlined logo, icons, OG image, and previews with `npm run build:brand`. The lockup paths are generated from Inter SemiBold 600 using the locally bundled `@fontsource/inter` font and `opentype.js`, so the SVGs need no font at runtime.
+Dark and light PNG previews of the lockup and mark at 16, 32, and 128 pixels are in `public/brand/previews`. The printed-paper texture and seeded city skyline are `comic-paper.svg` and `comic-city.svg`; regenerate the skyline with `node scripts/build-comic-art.mjs`. Regenerate the outlined logo, icons, OG image, and previews with `npm run build:brand`. The lockup paths are generated from Inter SemiBold 600 using the locally bundled `@fontsource/inter` font and `opentype.js`, so the SVGs need no font at runtime.
 
 ## Fonts, photos, and license
 
-Inter, Playfair Display, and Cinzel are bundled from `@fontsource` packages and loaded locally. Inter remains the canvas and controls font. The renderer waits for template fonts before drawing. Uploaded images are checked, downscaled to a 4000-pixel maximum long side, and held in browser memory. The source object URL is revoked after decoding, and download URLs are revoked after the file is saved.
+Bangers, Anton, Comic Neue, and Inter are bundled from `@fontsource` packages and loaded locally. Bangers and Anton provide the display lettering and labels; Comic Neue styles the interface; Inter remains available for canvas artwork. The renderer waits for template fonts before drawing. Uploaded images are checked, downscaled to a 4000-pixel maximum long side, and held in browser memory. The source object URL is revoked after decoding, and download URLs are revoked after the file is saved.
 
 MIT. Pressed is a fan-made tool. Not affiliated with any artist, label or studio.
