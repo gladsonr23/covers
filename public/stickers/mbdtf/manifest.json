@@ -1,0 +1,578 @@
+[
+  {
+    "id": "runaway-lettering",
+    "name": "Runaway",
+    "category": "Lettering",
+    "src": "/stickers/mbdtf/runaway-lettering.png",
+    "width": 465,
+    "height": 288,
+    "visiblePixels": 2490
+  },
+  {
+    "id": "pianist-on-piano-upper",
+    "name": "Pianist on piano",
+    "category": "Illustration",
+    "src": "/stickers/mbdtf/pianist-on-piano-upper.png",
+    "width": 552,
+    "height": 876,
+    "visiblePixels": 12015
+  },
+  {
+    "id": "upper-left-double-slash",
+    "name": "Double slash",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/upper-left-double-slash.png",
+    "width": 138,
+    "height": 150,
+    "visiblePixels": 126
+  },
+  {
+    "id": "upper-left-dash-lines",
+    "name": "Dash lines",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/upper-left-dash-lines.png",
+    "width": 171,
+    "height": 123,
+    "visiblePixels": 134
+  },
+  {
+    "id": "runaway-speed-lines",
+    "name": "Runaway speed lines",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/runaway-speed-lines.png",
+    "width": 282,
+    "height": 192,
+    "visiblePixels": 301
+  },
+  {
+    "id": "left-side-slashes",
+    "name": "Left-side slashes",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/left-side-slashes.png",
+    "width": 288,
+    "height": 324,
+    "visiblePixels": 275
+  },
+  {
+    "id": "lightning-bolt-left",
+    "name": "Lightning bolt",
+    "category": "Illustration",
+    "src": "/stickers/mbdtf/lightning-bolt-left.png",
+    "width": 174,
+    "height": 375,
+    "visiblePixels": 1267
+  },
+  {
+    "id": "dark-fantasy-lettering",
+    "name": "Dark Fantasy",
+    "category": "Lettering",
+    "src": "/stickers/mbdtf/dark-fantasy-lettering.png",
+    "width": 681,
+    "height": 228,
+    "visiblePixels": 2615
+  },
+  {
+    "id": "cloud",
+    "name": "Cloud",
+    "category": "Illustration",
+    "src": "/stickers/mbdtf/cloud.png",
+    "width": 438,
+    "height": 276,
+    "visiblePixels": 1800
+  },
+  {
+    "id": "lightning-bolt-upper",
+    "name": "Lightning bolt",
+    "category": "Illustration",
+    "src": "/stickers/mbdtf/lightning-bolt-upper.png",
+    "width": 234,
+    "height": 342,
+    "visiblePixels": 1277
+  },
+  {
+    "id": "gorgeous-lettering",
+    "name": "Gorgeous",
+    "category": "Lettering",
+    "src": "/stickers/mbdtf/gorgeous-lettering.png",
+    "width": 588,
+    "height": 156,
+    "visiblePixels": 1752
+  },
+  {
+    "id": "crowned-bottle",
+    "name": "Crowned bottle",
+    "category": "Illustration",
+    "src": "/stickers/mbdtf/crowned-bottle.png",
+    "width": 324,
+    "height": 375,
+    "visiblePixels": 1895
+  },
+  {
+    "id": "dagger-with-motion-lines",
+    "name": "Dagger with motion lines",
+    "category": "Illustration",
+    "src": "/stickers/mbdtf/dagger-with-motion-lines.png",
+    "width": 411,
+    "height": 273,
+    "visiblePixels": 2196
+  },
+  {
+    "id": "x-mark-upper-middle",
+    "name": "X mark",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/x-mark-upper-middle.png",
+    "width": 141,
+    "height": 126,
+    "visiblePixels": 131
+  },
+  {
+    "id": "x-mark-upper-right",
+    "name": "X mark",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/x-mark-upper-right.png",
+    "width": 126,
+    "height": 129,
+    "visiblePixels": 136
+  },
+  {
+    "id": "x-mark-far-right",
+    "name": "X mark",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/x-mark-far-right.png",
+    "width": 120,
+    "height": 138,
+    "visiblePixels": 156
+  },
+  {
+    "id": "x-mark-right-middle",
+    "name": "X mark",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/x-mark-right-middle.png",
+    "width": 135,
+    "height": 150,
+    "visiblePixels": 112
+  },
+  {
+    "id": "hell-of-a-life-lettering",
+    "name": "Hell of a Life",
+    "category": "Lettering",
+    "src": "/stickers/mbdtf/hell-of-a-life-lettering.png",
+    "width": 609,
+    "height": 444,
+    "visiblePixels": 7096
+  },
+  {
+    "id": "flames",
+    "name": "Flames",
+    "category": "Illustration",
+    "src": "/stickers/mbdtf/flames.png",
+    "width": 471,
+    "height": 534,
+    "visiblePixels": 5031
+  },
+  {
+    "id": "american-flag",
+    "name": "American flag",
+    "category": "Illustration",
+    "src": "/stickers/mbdtf/american-flag.png",
+    "width": 624,
+    "height": 426,
+    "visiblePixels": 11251
+  },
+  {
+    "id": "power-lettering",
+    "name": "Power",
+    "category": "Lettering",
+    "src": "/stickers/mbdtf/power-lettering.png",
+    "width": 543,
+    "height": 411,
+    "visiblePixels": 6738
+  },
+  {
+    "id": "chain-and-pendant",
+    "name": "Chain and pendant",
+    "category": "Illustration",
+    "src": "/stickers/mbdtf/chain-and-pendant.png",
+    "width": 627,
+    "height": 747,
+    "visiblePixels": 8877
+  },
+  {
+    "id": "x-mark-right-of-pendant",
+    "name": "X mark",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/x-mark-right-of-pendant.png",
+    "width": 108,
+    "height": 126,
+    "visiblePixels": 124
+  },
+  {
+    "id": "necklace-side-curl",
+    "name": "Small curl",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/necklace-side-curl.png",
+    "width": 135,
+    "height": 156,
+    "visiblePixels": 234
+  },
+  {
+    "id": "x-mark-below-power",
+    "name": "X mark",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/x-mark-below-power.png",
+    "width": 108,
+    "height": 120,
+    "visiblePixels": 110
+  },
+  {
+    "id": "star-large-left",
+    "name": "Large star",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/star-large-left.png",
+    "width": 201,
+    "height": 210,
+    "visiblePixels": 586
+  },
+  {
+    "id": "all-of-the-lights-lettering",
+    "name": "All of the Lights",
+    "category": "Lettering",
+    "src": "/stickers/mbdtf/all-of-the-lights-lettering.png",
+    "width": 654,
+    "height": 369,
+    "visiblePixels": 5386
+  },
+  {
+    "id": "star-large-right",
+    "name": "Large star",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/star-large-right.png",
+    "width": 267,
+    "height": 261,
+    "visiblePixels": 528
+  },
+  {
+    "id": "small-star-above-lights",
+    "name": "Small star",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/small-star-above-lights.png",
+    "width": 117,
+    "height": 135,
+    "visiblePixels": 171
+  },
+  {
+    "id": "small-star-below-lights",
+    "name": "Small star",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/small-star-below-lights.png",
+    "width": 111,
+    "height": 138,
+    "visiblePixels": 201
+  },
+  {
+    "id": "spotlight",
+    "name": "Spotlight",
+    "category": "Illustration",
+    "src": "/stickers/mbdtf/spotlight.png",
+    "width": 741,
+    "height": 429,
+    "visiblePixels": 8639
+  },
+  {
+    "id": "small-star-near-spotlight",
+    "name": "Small star",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/small-star-near-spotlight.png",
+    "width": 108,
+    "height": 153,
+    "visiblePixels": 230
+  },
+  {
+    "id": "survive-in-america-lettering",
+    "name": "Who Will Survive in America",
+    "category": "Lettering",
+    "src": "/stickers/mbdtf/survive-in-america-lettering.png",
+    "width": 600,
+    "height": 417,
+    "visiblePixels": 4126
+  },
+  {
+    "id": "survival-zigzag-left",
+    "name": "Zigzag",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/survival-zigzag-left.png",
+    "width": 159,
+    "height": 441,
+    "visiblePixels": 615
+  },
+  {
+    "id": "survival-zigzag-right",
+    "name": "Zigzag",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/survival-zigzag-right.png",
+    "width": 147,
+    "height": 375,
+    "visiblePixels": 703
+  },
+  {
+    "id": "lower-left-loop",
+    "name": "Lower-left looping line",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/lower-left-loop.png",
+    "width": 285,
+    "height": 987,
+    "visiblePixels": 1089
+  },
+  {
+    "id": "so-appalled-lettering",
+    "name": "So Appalled",
+    "category": "Lettering",
+    "src": "/stickers/mbdtf/so-appalled-lettering.png",
+    "width": 447,
+    "height": 630,
+    "visiblePixels": 2185
+  },
+  {
+    "id": "pianist-at-piano-lower",
+    "name": "Pianist at piano",
+    "category": "Illustration",
+    "src": "/stickers/mbdtf/pianist-at-piano-lower.png",
+    "width": 423,
+    "height": 753,
+    "visiblePixels": 8984
+  },
+  {
+    "id": "devil-head",
+    "name": "Devil head",
+    "category": "Illustration",
+    "src": "/stickers/mbdtf/devil-head.png",
+    "width": 195,
+    "height": 255,
+    "visiblePixels": 1072
+  },
+  {
+    "id": "devil-in-a-new-dress-lettering",
+    "name": "Devil in a New Dress",
+    "category": "Lettering",
+    "src": "/stickers/mbdtf/devil-in-a-new-dress-lettering.png",
+    "width": 723,
+    "height": 306,
+    "visiblePixels": 5367
+  },
+  {
+    "id": "dress",
+    "name": "Dress",
+    "category": "Illustration",
+    "src": "/stickers/mbdtf/dress.png",
+    "width": 240,
+    "height": 324,
+    "visiblePixels": 1889
+  },
+  {
+    "id": "monster-ornamental-wave",
+    "name": "Monster ornamental wave",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/monster-ornamental-wave.png",
+    "width": 615,
+    "height": 243,
+    "visiblePixels": 739
+  },
+  {
+    "id": "monster-lettering",
+    "name": "Monster",
+    "category": "Lettering",
+    "src": "/stickers/mbdtf/monster-lettering.png",
+    "width": 657,
+    "height": 321,
+    "visiblePixels": 6117
+  },
+  {
+    "id": "monster-character",
+    "name": "Monster character",
+    "category": "Illustration",
+    "src": "/stickers/mbdtf/monster-character.png",
+    "width": 519,
+    "height": 537,
+    "visiblePixels": 6271
+  },
+  {
+    "id": "mbdtf-lettering",
+    "name": "MBDTF",
+    "category": "Lettering",
+    "src": "/stickers/mbdtf/mbdtf-lettering.png",
+    "width": 1029,
+    "height": 486,
+    "visiblePixels": 8278
+  },
+  {
+    "id": "lost-in-the-world-lettering",
+    "name": "Lost in the World",
+    "category": "Lettering",
+    "src": "/stickers/mbdtf/lost-in-the-world-lettering.png",
+    "width": 651,
+    "height": 348,
+    "visiblePixels": 8552
+  },
+  {
+    "id": "globe",
+    "name": "Globe",
+    "category": "Illustration",
+    "src": "/stickers/mbdtf/globe.png",
+    "width": 621,
+    "height": 615,
+    "visiblePixels": 12094
+  },
+  {
+    "id": "heart",
+    "name": "Heart",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/heart.png",
+    "width": 258,
+    "height": 198,
+    "visiblePixels": 472
+  },
+  {
+    "id": "blame-game-lettering",
+    "name": "Blame Game",
+    "category": "Lettering",
+    "src": "/stickers/mbdtf/blame-game-lettering.png",
+    "width": 156,
+    "height": 630,
+    "visiblePixels": 2010
+  },
+  {
+    "id": "ornate-medallion",
+    "name": "Ornate medallion",
+    "category": "Illustration",
+    "src": "/stickers/mbdtf/ornate-medallion.png",
+    "width": 264,
+    "height": 393,
+    "visiblePixels": 2737
+  },
+  {
+    "id": "upper-right-question-curl",
+    "name": "Question curl",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/upper-right-question-curl.png",
+    "width": 150,
+    "height": 201,
+    "visiblePixels": 240
+  },
+  {
+    "id": "right-side-curl-upper",
+    "name": "Right-side curl",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/right-side-curl-upper.png",
+    "width": 126,
+    "height": 141,
+    "visiblePixels": 205
+  },
+  {
+    "id": "right-side-curl-lower",
+    "name": "Right-side curl",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/right-side-curl-lower.png",
+    "width": 129,
+    "height": 219,
+    "visiblePixels": 308
+  },
+  {
+    "id": "right-of-medallion-curl",
+    "name": "Right-side curl",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/right-of-medallion-curl.png",
+    "width": 219,
+    "height": 243,
+    "visiblePixels": 491
+  },
+  {
+    "id": "between-title-and-globe-curl",
+    "name": "Right-side curl",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/between-title-and-globe-curl.png",
+    "width": 132,
+    "height": 90,
+    "visiblePixels": 64
+  },
+  {
+    "id": "x-mark-globe-side",
+    "name": "X mark",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/x-mark-globe-side.png",
+    "width": 120,
+    "height": 105,
+    "visiblePixels": 94
+  },
+  {
+    "id": "small-curl-below-globe",
+    "name": "Small curl",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/small-curl-below-globe.png",
+    "width": 129,
+    "height": 165,
+    "visiblePixels": 176
+  },
+  {
+    "id": "bottom-right-zigzag",
+    "name": "Bottom-right zigzag",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/bottom-right-zigzag.png",
+    "width": 372,
+    "height": 252,
+    "visiblePixels": 631
+  },
+  {
+    "id": "x-mark-near-bottom-center",
+    "name": "X mark",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/x-mark-near-bottom-center.png",
+    "width": 99,
+    "height": 84,
+    "visiblePixels": 24
+  },
+  {
+    "id": "x-mark-above-bottom-decor",
+    "name": "X mark",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/x-mark-above-bottom-decor.png",
+    "width": 99,
+    "height": 111,
+    "visiblePixels": 77
+  },
+  {
+    "id": "x-mark-below-monster",
+    "name": "X mark",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/x-mark-below-monster.png",
+    "width": 105,
+    "height": 102,
+    "visiblePixels": 73
+  },
+  {
+    "id": "x-mark-far-right-lower",
+    "name": "X mark",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/x-mark-far-right-lower.png",
+    "width": 102,
+    "height": 99,
+    "visiblePixels": 67
+  },
+  {
+    "id": "x-mark-lower-right",
+    "name": "X mark",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/x-mark-lower-right.png",
+    "width": 108,
+    "height": 126,
+    "visiblePixels": 119
+  },
+  {
+    "id": "double-leaf-lower-right",
+    "name": "Double leaf mark",
+    "category": "Accent",
+    "src": "/stickers/mbdtf/double-leaf-lower-right.png",
+    "width": 219,
+    "height": 207,
+    "visiblePixels": 808
+  }
+]

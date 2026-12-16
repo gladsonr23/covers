@@ -92,7 +92,13 @@ export function renderTemplate(template: Template, values: Record<string, string
     else if (layer.type === 'image') {
       const image = templateImages.get(layer.src);
       if (!image) throw new Error(`Template image was not preloaded: ${layer.src}`);
-      ctx.drawImage(image, layer.x, layer.y, layer.w, layer.h);
+      if (layer.rotation) {
+        ctx.save();
+        ctx.translate(layer.x + layer.w / 2, layer.y + layer.h / 2);
+        ctx.rotate(layer.rotation * Math.PI / 180);
+        ctx.drawImage(image, -layer.w / 2, -layer.h / 2, layer.w, layer.h);
+        ctx.restore();
+      } else ctx.drawImage(image, layer.x, layer.y, layer.w, layer.h);
     } else if (layer.type === 'text') {
       const content = resolve(layer.content, values); const maxWidth = layer.maxWidth ?? template.width;
       const size = fitTextSize(ctx, content, layer, maxWidth);

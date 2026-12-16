@@ -191,7 +191,12 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
 .canvas-shell { width: 100%; height: 100%; min-width: 0; min-height: 0; aspect-ratio: 1; position: relative; z-index: var(--z-content); overflow: hidden; border: 6px solid var(--ink); background: var(--brown-black); touch-action: none; cursor: grab; }
 .canvas-shell:active { cursor: grabbing; }
 .canvas-shell.is-dragging { outline: 3px solid var(--mustard); outline-offset: 4px; }
+.canvas-shell.is-sticker-dragging { cursor: grabbing; }
 #preview { width: 100%; height: 100%; display: block; }
+.sticker-selection-outline { position: absolute; z-index: var(--z-active); border: 2px dashed var(--mustard); outline: 2px solid var(--ink); outline-offset: 2px; transform-origin: center; pointer-events: none; }
+.sticker-selection-outline::before, .sticker-selection-outline::after { width: 9px; height: 9px; position: absolute; content: ''; border: 2px solid var(--ink); background: var(--mustard); pointer-events: none; }
+.sticker-selection-outline::before { top: -6px; left: -6px; }
+.sticker-selection-outline::after { right: -6px; bottom: -6px; }
 .empty-hint { min-height: 78px; padding: 10px 16px; display: grid; grid-template-columns: auto 1fr; align-items: center; justify-content: center; gap: 12px; position: absolute; z-index: var(--z-content); inset: auto 0 0; border-top: 3px solid var(--ink); color: var(--ink); background: var(--paper); font: 700 16px/1.18 var(--font-ui); text-align: left; pointer-events: none; }
 .empty-hint[hidden] { display: none; }
 .empty-burst { width: 35px; height: 35px; display: grid; place-items: center; border: 2px solid var(--ink); color: var(--ink); background: var(--mustard); clip-path: polygon(50% 0, 62% 31%, 98% 20%, 75% 49%, 100% 76%, 65% 71%, 52% 100%, 39% 70%, 5% 88%, 25% 55%, 0 30%, 37% 33%); font-size: 18px; }
@@ -241,6 +246,45 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
 .color-field > label { margin: 0; }
 .color-field input { width: 44px; height: 34px; padding: 2px; border: 2px solid var(--ink); border-radius: var(--radius-sm); background: var(--paper); cursor: pointer; }
 .filter-control { border-bottom: 2px solid var(--ink); }
+.sticker-section { padding-block: 13px; border-bottom: 2px solid var(--ink); }
+.sticker-summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; list-style: none; }
+.sticker-summary:focus-visible { outline: 3px solid var(--tomato); outline-offset: 3px; }
+.sticker-summary::-webkit-details-marker { display: none; }
+.sticker-summary::after { width: 22px; height: 22px; flex: 0 0 auto; display: grid; place-items: center; border: 2px solid var(--ink); color: var(--ink); background: var(--mustard); content: '+'; font: 700 17px/1 var(--font-ui); }
+.sticker-section[open] > .sticker-summary::after { content: '−'; }
+.sticker-heading, .placed-stickers-heading { color: var(--ink); font: 400 17px/1 var(--font-label); letter-spacing: .04em; }
+.sticker-star { margin-left: 4px; color: var(--tomato); }
+.sticker-intro { margin: 9px 0 11px; }
+.sticker-search-label { display: block; margin-bottom: 5px; color: var(--ink); font: 400 13px/1.2 var(--font-label); }
+.sticker-search { width: 100%; height: 36px; padding: 0 9px; border: 2px solid var(--ink); border-radius: var(--radius-sm); color: var(--ink); background: var(--paper); font: 700 14px/1 var(--font-ui); }
+.sticker-search::placeholder { color: var(--brown-black); opacity: .8; }
+.sticker-categories { margin: 8px 0; display: flex; flex-wrap: wrap; gap: 5px; }
+.sticker-category { min-height: 27px; padding: 4px 8px; border: 2px solid var(--ink); color: var(--ink); background: var(--paper); font: 700 11px/1 var(--font-ui); cursor: pointer; }
+.sticker-category.is-active, .sticker-category:hover { background: var(--mustard); }
+.sticker-grid { max-height: 270px; padding: 2px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: start; gap: 6px; overflow: auto; overscroll-behavior: contain; border: 2px solid var(--ink); background: var(--brown-black); scrollbar-color: var(--mustard) var(--paper); scrollbar-width: thin; }
+.sticker-pick { min-width: 0; padding: 4px; display: grid; grid-template-rows: 54px auto; gap: 3px; border: 1px solid var(--brown-black); color: var(--ink); background: var(--paper); text-align: center; cursor: pointer; }
+.sticker-pick:hover, .sticker-pick:focus-visible { background: var(--mustard); }
+.sticker-thumb { min-width: 0; display: grid; place-items: center; overflow: hidden; background: var(--brown-black); }
+.sticker-thumb img { width: 100%; height: 100%; display: block; object-fit: contain; }
+.sticker-pick-name { min-width: 0; overflow: hidden; color: var(--ink); font: 700 10px/1.15 var(--font-ui); text-overflow: ellipsis; white-space: nowrap; }
+.sticker-library-message, .sticker-library-error { grid-column: 1 / -1; margin: 0; padding: 12px 8px; color: var(--paper); font: 700 12px/1.4 var(--font-ui); text-align: center; }
+.sticker-library-error p { margin: 0 0 8px; }
+.sticker-editing { margin-top: 10px; padding: 10px; border: 2px solid var(--ink); background: var(--paper); }
+.sticker-editing-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--ink); font: 700 13px/1.2 var(--font-ui); }
+.sticker-editing-title strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sticker-remove, .placed-sticker-delete { min-width: 29px; min-height: 29px; padding: 3px 7px; border: 2px solid var(--ink); color: var(--ink); background: var(--mustard); font: 700 15px/1 var(--font-ui); cursor: pointer; }
+.sticker-adjustment { margin-top: 9px; }
+.sticker-adjustment .control-label-row { margin-bottom: 3px; }
+.sticker-adjustment label { color: var(--ink); font: 400 12px/1.2 var(--font-label); }
+.placed-stickers { margin-top: 11px; }
+.placed-stickers-heading { margin-bottom: 6px; display: flex; justify-content: space-between; }
+.placed-sticker-list { max-height: 130px; display: grid; gap: 4px; overflow: auto; }
+.placed-sticker-row { display: flex; gap: 5px; }
+.placed-sticker-select { min-width: 0; min-height: 32px; padding: 4px 7px; flex: 1; display: flex; align-items: center; gap: 8px; border: 2px solid var(--ink); color: var(--ink); background: var(--paper); font: 700 12px/1.1 var(--font-ui); text-align: left; cursor: pointer; }
+.placed-sticker-select.is-selected, .placed-sticker-select:hover { background: var(--mustard); }
+.placed-sticker-select > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.placed-sticker-number { flex: 0 0 auto; color: var(--brown-black); font: 400 12px/1 var(--font-label); }
+.placed-sticker-delete { min-width: 32px; min-height: 32px; }
 .download-button { width: 100%; min-height: 58px; margin-top: 16px; padding: 8px 13px; display: flex; align-items: center; justify-content: space-between; gap: 9px; position: relative; isolation: isolate; border: 3px solid var(--ink); border-radius: 6px; color: var(--ink); background: var(--tomato); box-shadow: 5px 5px 0 var(--ink); cursor: pointer; transition: transform .1s ease, box-shadow .1s ease; }
 .download-button::before { position: absolute; z-index: var(--z-art); inset: 8px 51px 8px 10px; border: 2px solid var(--paper); border-radius: 3px; content: ''; background: var(--ink); pointer-events: none; }
 .download-button:hover { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--ink); }

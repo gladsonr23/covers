@@ -186,3 +186,80 @@ test('MBDTF keeps the photo centered and applies mosaic blocks to preview and PN
   expect(await lineTransitions(mosaicPath)).toBeLessThan((await lineTransitions(crispPath)) * 0.6);
   expect(pageErrors).toEqual([]);
 });
+
+test('sticker library has all designs and adds, edits, drags, and exports stickers', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Create with MBDTF' }).click();
+
+  await expect(page.locator('#sticker-count')).toHaveText('64 designs');
+  await expect(page.locator('.sticker-pick')).toHaveCount(64);
+  await expect.poll(() => page.locator('.sticker-thumb img').first().evaluate(element => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  const thumbnailFit = await page.locator('.sticker-thumb img').first().evaluate(element => {
+    const image = element as HTMLImageElement;
+    const rect = image.getBoundingClientRect();
+    const thumbRect = image.parentElement!.getBoundingClientRect();
+    return { imageWidth: rect.width, imageHeight: rect.height, thumbWidth: thumbRect.width, thumbHeight: thumbRect.height };
+  });
+  expect(thumbnailFit.imageWidth).toBeLessThanOrEqual(thumbnailFit.thumbWidth + 1);
+  expect(thumbnailFit.imageHeight).toBeLessThanOrEqual(thumbnailFit.thumbHeight + 1);
+  await page.screenshot({ path: 'test-results/sticker-editor.png', fullPage: true });
+
+  const downloadCover = async () => {
+    const ready = page.waitForEvent('download');
+    await page.locator('#download').click();
+    const download = await ready;
+    expect(download.suggestedFilename()).toMatch(/^pressed-mbdtf-\d{4}-\d{2}-\d{2}\.png$/);
+    const path = await download.path();
+    expect(path).toBeTruthy();
+    return path!;
+  };
+  const plainPath = await downloadCover();
+
+  await page.getByRole('button', { name: 'Accent', exact: true }).click();
+  await expect(page.locator('.sticker-pick')).not.toHaveCount(64);
+  await page.getByRole('button', { name: 'All', exact: true }).click();
+  await page.getByRole('button', { name: 'Add Runaway sticker' }).click();
+  await expect(page.locator('#sticker-editing')).toBeVisible();
+  await expect(page.locator('#placed-stickers')).toContainText('Runaway');
+  await expect(page.locator('#sticker-selection-outline')).toBeVisible();
+
+  await page.locator('#sticker-size').evaluate(element => {
+    const input = element as HTMLInputElement;
+    input.value = '1200';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await expect(page.locator('#sticker-size-value')).toHaveText('1200 px');
+  await page.locator('#sticker-rotation').evaluate(element => {
+    const input = element as HTMLInputElement;
+    input.value = '-18';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await expect(page.locator('#sticker-rotation-value')).toHaveText('-18°');
+
+  const stickerPath = await downloadCover();
+  const plainRegion = await sharp(plainPath).extract({ left: 800, top: 800, width: 1400, height: 1400 }).removeAlpha().raw().toBuffer();
+  const stickerRegion = await sharp(stickerPath).extract({ left: 800, top: 800, width: 1400, height: 1400 }).removeAlpha().raw().toBuffer();
+  let changedPixels = 0;
+  for (let i = 0; i < plainRegion.length; i += 3) {
+    if (Math.abs(plainRegion[i]! - stickerRegion[i]!) + Math.abs(plainRegion[i + 1]! - stickerRegion[i + 1]!) + Math.abs(plainRegion[i + 2]! - stickerRegion[i + 2]!) > 24) changedPixels++;
+  }
+  expect(changedPixels).toBeGreaterThan(500);
+  expect((await sharp(stickerPath).metadata()).width).toBe(3000);
+
+  const canvasBounds = await page.locator('#preview').boundingBox();
+  expect(canvasBounds).toBeTruthy();
+  const beforeDrag = await page.locator('#sticker-selection-outline').evaluate(element => Number.parseFloat((element as HTMLElement).style.left));
+  await page.mouse.move(canvasBounds!.x + canvasBounds!.width / 2, canvasBounds!.y + canvasBounds!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(canvasBounds!.x + canvasBounds!.width / 2 + 55, canvasBounds!.y + canvasBounds!.height / 2 + 35);
+  await page.mouse.up();
+  const afterDrag = await page.locator('#sticker-selection-outline').evaluate(element => Number.parseFloat((element as HTMLElement).style.left));
+  expect(afterDrag).toBeGreaterThan(beforeDrag + 20);
+
+  await page.locator('#remove-selected-sticker').click();
+  await expect(page.locator('#sticker-editing')).toBeHidden();
+  await expect(page.locator('#placed-stickers')).toContainText('No stickers on the cover yet.');
+  expect(pageErrors).toEqual([]);
+});
