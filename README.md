@@ -1,5 +1,9 @@
 <div align="center">
-  <img src="public/brand/logo-wordmark-light.svg" alt="Pressed" width="350" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/brand/logo-wordmark-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="public/brand/logo-wordmark-light.svg" />
+    <img src="public/brand/logo-wordmark-light.svg" alt="Pressed" width="350" />
+  </picture>
   <h1>Press your own.</h1>
   <p>Make square cover art in your browser with your photos and your point of view.</p>
 </div>
