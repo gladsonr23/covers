@@ -47,8 +47,6 @@ test('editor preview renders its sample and uploaded photo, then exports templat
   await page.locator('#photo-file').setInputFiles({ name: 'smoke-white.png', mimeType: 'image/png', buffer: testImage });
   await expect(page.locator('#photo-state')).toHaveText('smoke-white.png');
   await expect.poll(async () => (await readPreview()).nonBlack, { message: 'uploaded photo should paint visible pixels' }).toBeGreaterThan(0);
-  expect(pageErrors).toEqual([]);
-  expect(consoleErrors).toEqual([]);
 
   const downloadPromise = page.waitForEvent('download');
   await page.locator('#download').click();
@@ -63,6 +61,21 @@ test('editor preview renders its sample and uploaded photo, then exports templat
   expect(topLeft[2]!).toBeGreaterThan(topLeft[0]!);
   const center = (Math.floor(output.info.height / 2) * output.info.width + Math.floor(output.info.width / 2)) * output.info.channels;
   expect(output.data[center + 2]!).toBeGreaterThan(output.data[center]! + 25);
+
+  let removalRequests = 0;
+  const cutoutPng = await sharp(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><circle cx="12" cy="12" r="9" fill="#e1342a"/></svg>')).png().toBuffer();
+  await page.route('**/api/remove-bg', async route => {
+    removalRequests++;
+    expect(route.request().method()).toBe('POST');
+    expect(route.request().headers()['content-type']).toContain('multipart/form-data');
+    await route.fulfill({ status: 200, contentType: 'image/png', body: cutoutPng });
+  });
+  await page.locator('#remove-background').click();
+  await expect(page.locator('#remove-background')).toHaveText('Background removed ✓');
+  await expect(page.locator('#photo-state')).toHaveText('Background removed');
+  expect(removalRequests).toBe(1);
+  await expect.poll(async () => (await readPreview()).nonBlack, { message: 'processed cutout should paint visible pixels' }).toBeGreaterThan(0);
+
   expect(pageErrors).toEqual([]);
   expect(consoleErrors).toEqual([]);
 });

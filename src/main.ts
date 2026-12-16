@@ -23,10 +23,13 @@ let dragStart: { x: number; y: number; originX: number; originY: number } | null
 const activePointers = new Map<number, { x: number; y: number }>();
 let pinchStart: { distance: number; zoom: number } | null = null;
 let previewFrame = 0;
+let photoUploaded = false;
+let backgroundRemovalBusy = false;
+let backgroundRemoved = false;
 
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]!));
 const printDefs = `<svg class="comic-defs" aria-hidden="true" focusable="false"><defs><filter id="rough-ink" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="1" seed="11" result="roughness"/><feDisplacementMap in="SourceGraphic" in2="roughness" scale="2.5" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>`;
-const footerMarkup = () => `<footer class="gallery-footer"><div class="footer-copy"><span>Pressed is a fan-made tool. Not affiliated with any artist, label or studio.</span><span>© ${new Date().getFullYear()} Your Name</span></div></footer>`;
+const footerMarkup = () => `<footer class="gallery-footer"><div class="footer-copy"><span>Pressed is a fan-made tool. Not affiliated with any artist, label or studio.</span><span>© ${new Date().getFullYear()} Maja P</span></div></footer>`;
 const sample = (): PhotoInput => {
   const canvas = document.createElement('canvas'); canvas.width = 600; canvas.height = 760;
   const ctx = canvas.getContext('2d')!;
@@ -42,7 +45,7 @@ function renderHome() {
   active = null;
   app.innerHTML = `<div class="gallery-screen home-screen">
     ${printDefs}
-    <header class="topbar gallery-banner"><a class="brand" href="#" aria-label="Pressed home"><img class="brand-lockup" src="/brand/logo-wordmark-light.svg" alt="Pressed"></a><span class="local-note"><span class="status-dot"></span> Your photos stay on this device</span></header>
+    <header class="topbar gallery-banner"><a class="brand" href="#" aria-label="Pressed home"><img class="brand-lockup" src="/brand/logo-wordmark-light.svg" alt="Pressed"></a><span class="local-note"><span class="status-dot"></span> Local editing · online background removal</span></header>
     <div class="marquee-ribbon" aria-label="Press your own. Make it loud. Make it yours."><div class="marquee-track" aria-hidden="true">${Array.from({ length: 3 }, () => `<span>PRESS YOUR OWN <b>✦</b> MAKE IT LOUD <b>✦</b> MAKE IT YOURS <b>✦</b></span>`).join('')}</div></div>
     <main class="home"><section class="hero-gallery">
       <p class="eyebrow hero-kicker">A LITTLE CREATIVE SPACE</p>
@@ -73,7 +76,9 @@ function renderHome() {
 function openEditor(id: string) {
   active = getTemplate(id) ?? templates[0]!;
   values = Object.fromEntries(active.fields.map(f => [f.id, f.defaultValue]));
+  cleanupPhoto();
   photoTransform = { zoom: 1, x: 0, y: 0 }; photo = sample();
+  photoUploaded = false; backgroundRemovalBusy = false; backgroundRemoved = false;
   renderEditor();
 }
 
@@ -81,14 +86,15 @@ function renderEditor() {
   if (!active) return;
   const t = active;
   const hasGrain = t.layers.some(layer => layer.type === 'overlay' && Boolean(layer.noise));
-  app.innerHTML = `<div class="gallery-screen editor-screen">${printDefs}<header class="topbar gallery-banner editor-topbar"><button class="back-button" id="back" aria-label="Back to templates">← <span>Templates</span></button><a class="brand editor-brand" href="#" aria-label="Pressed home"><img class="brand-mark" src="/brand/logo-mark.svg" alt=""></a><span class="local-note"><span class="status-dot"></span> Saved on your device</span></header>
+  app.innerHTML = `<div class="gallery-screen editor-screen">${printDefs}<header class="topbar gallery-banner editor-topbar"><button class="back-button" id="back" aria-label="Back to templates">← <span>Templates</span></button><a class="brand editor-brand" href="#" aria-label="Pressed home"><img class="brand-mark" src="/brand/logo-mark.svg" alt=""></a><span class="local-note"><span class="status-dot"></span> Local editing · online removal</span></header>
   <main class="editor"><section class="stage" aria-label="Cover preview"><div class="painting-frame"><div class="canvas-shell" id="canvas-shell"><canvas id="preview" aria-label="Live cover preview"></canvas><div class="empty-hint" id="empty-hint" hidden><span class="empty-burst" aria-hidden="true">✦</span><span>Drop a photo here<br>or choose one below</span></div></div></div><div class="preview-caption"><span><span class="preview-dot"></span> LIVE PREVIEW</span><span>Square · 3000 × 3000 px</span></div></section>
   <aside class="panel"><div class="panel-head"><p class="eyebrow">YOUR CANVAS</p><h1>${escapeHtml(t.name)}</h1><p>Make it feel like yours.</p></div>
-  <div class="control-section photo-control"><div class="control-label-row"><span class="control-heading"><label for="photo-file">Your photo</label></span><span class="micro-note" id="photo-state">Sample preview</span></div><input class="visually-hidden" type="file" id="photo-file" accept="image/*" capture="environment"><label class="upload-zone" id="upload-zone" for="photo-file"><span class="upload-icon" aria-hidden="true">↑</span><span><strong>Choose a photo</strong><small>or drop one here · JPG, PNG, WebP</small></span><span class="upload-arrow" aria-hidden="true">↗</span></label>
+  <div class="control-section photo-control"><div class="control-label-row"><span class="control-heading"><label for="photo-file">Your photo</label></span><span class="micro-note" id="photo-state" aria-live="polite">Sample preview</span></div><input class="visually-hidden" type="file" id="photo-file" accept="image/*" capture="environment"><label class="upload-zone" id="upload-zone" for="photo-file"><span class="upload-icon" aria-hidden="true">↑</span><span><strong>Choose a photo</strong><small>or drop one here · JPG, PNG, WebP</small></span><span class="upload-arrow" aria-hidden="true">↗</span></label>
+  <button class="text-button remove-bg-button" id="remove-background" type="button" disabled>Remove background</button><p class="helper-text remove-bg-note">Sends this photo to Bria and uses your API credits.</p>
   <div class="zoom-row"><span class="control-heading"><label for="zoom">Photo zoom</label></span><button class="text-button" id="reset-photo" type="button">Reset</button></div><input id="zoom" class="range" type="range" min="1" max="3" step="0.01" value="1" aria-label="Photo zoom"><p class="helper-text">Drag the preview to reposition</p></div>
   <div class="field-list">${t.fields.map(field => field.type === 'color' ? `<div class="field-row color-field"><label for="field-${field.id}">${escapeHtml(field.label)}</label><input id="field-${field.id}" data-field="${field.id}" type="color" value="${escapeHtml(values[field.id] ?? field.defaultValue)}" aria-label="${escapeHtml(field.label)}"></div>` : `<div class="field-row"><label for="field-${field.id}">${escapeHtml(field.label)}</label><input id="field-${field.id}" data-field="${field.id}" type="text" maxlength="100" value="${escapeHtml(values[field.id] ?? field.defaultValue)}"></div>`).join('')}</div>
   ${hasGrain ? `<div class="control-section filter-control"><div class="control-label-row"><span class="control-heading"><label for="grain">Film grain</label></span><span class="micro-note" id="grain-value">12%</span></div><input id="grain" class="range" type="range" min="0" max="35" value="12" aria-label="Film grain strength"></div>` : ''}
-  <button class="download-button" id="download"><span data-copy="Download PNG">Download PNG</span><span class="download-icon">↓</span></button><div class="pow-feedback" id="pow" role="status" aria-live="polite" hidden><svg class="pow-burst-art" viewBox="0 0 180 130" aria-hidden="true"><polygon points="90,3 108,29 140,12 140,43 175,47 153,69 177,94 143,94 135,126 108,103 83,128 70,99 37,115 45,83 8,72 39,57 20,27 57,35 68,6" fill="var(--mustard)" stroke="var(--ink)" stroke-width="7"/></svg><span>POW!</span></div><p class="privacy-note"><span>◉</span> Made in your browser. Nothing is uploaded.</p><div class="error-message" id="error" role="alert" hidden></div></aside></main>
+  <button class="download-button" id="download"><span data-copy="Download PNG">Download PNG</span><span class="download-icon">↓</span></button><div class="pow-feedback" id="pow" role="status" aria-live="polite" hidden><svg class="pow-burst-art" viewBox="0 0 180 130" aria-hidden="true"><polygon points="90,3 108,29 140,12 140,43 175,47 153,69 177,94 143,94 135,126 108,103 83,128 70,99 37,115 45,83 8,72 39,57 20,27 57,35 68,6" fill="var(--mustard)" stroke="var(--ink)" stroke-width="7"/></svg><span>POW!</span></div><p class="privacy-note"><span>◉</span> Photos stay local unless you remove a background. Removal is sent to Bria.</p><div class="error-message" id="error" role="alert" hidden></div></aside></main>
   ${footerMarkup()}</div>`;
   const canvas = app.querySelector<HTMLCanvasElement>('#preview')!;
   const shell = app.querySelector<HTMLElement>('#canvas-shell')!;
@@ -120,6 +126,7 @@ function renderEditor() {
     values[input.dataset.field!] = input.value; scheduleRender();
   }));
   app.querySelector<HTMLInputElement>('#zoom')!.addEventListener('input', event => { photoTransform.zoom = Number((event.currentTarget as HTMLInputElement).value); scheduleRender(); });
+  app.querySelector<HTMLButtonElement>('#remove-background')!.addEventListener('click', () => { void removeBackground(scheduleRender); });
   app.querySelector('#reset-photo')!.addEventListener('click', () => { photoTransform = { zoom: 1, x: 0, y: 0 }; app.querySelector<HTMLInputElement>('#zoom')!.value = '1'; scheduleRender(); });
   app.querySelector<HTMLInputElement>('#grain')?.addEventListener('input', event => { const input = event.currentTarget as HTMLInputElement; app.querySelector('#grain-value')!.textContent = `${input.value}%`; scheduleRender(); });
   const file = app.querySelector<HTMLInputElement>('#photo-file')!;
@@ -189,6 +196,7 @@ function makeTemplate(template: Template, _grain: number): Template {
 }
 
 async function usePhoto(file: File, redraw: () => void) {
+  if (backgroundRemovalBusy) { showError('Wait for background removal to finish before choosing another photo.'); return; }
   if (!file.type.startsWith('image/')) { showError('Choose an image file such as JPG, PNG or WebP.'); return; }
   try {
     const sourceUrl = URL.createObjectURL(file);
@@ -199,12 +207,86 @@ async function usePhoto(file: File, redraw: () => void) {
     downscaled.getContext('2d')!.drawImage(image, 0, 0, downscaled.width, downscaled.height);
     URL.revokeObjectURL(sourceUrl); cleanupPhoto();
     photo = { image: downscaled, width: downscaled.width, height: downscaled.height, transform: photoTransform = { zoom: 1, x: 0, y: 0 } };
+    photoUploaded = true; backgroundRemoved = false;
     app.querySelector('#photo-state')!.textContent = file.name.length > 22 ? `${file.name.slice(0, 19)}…` : file.name;
     app.querySelector<HTMLElement>('#empty-hint')!.hidden = true; app.querySelector<HTMLElement>('#error')!.hidden = true;
+    const removeButton = app.querySelector<HTMLButtonElement>('#remove-background');
+    if (removeButton) { removeButton.disabled = backgroundRemovalBusy; removeButton.textContent = 'Remove background'; }
     const range = app.querySelector<HTMLInputElement>('#zoom'); if (range) range.value = '1'; redraw();
   } catch (error) { console.error('Pressed could not process the selected photo.', error); showError(error instanceof Error ? error.message : 'Could not load this image.'); }
 }
-function cleanupPhoto() { if (photoUrl) URL.revokeObjectURL(photoUrl); photoUrl = null; }
+async function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob> {
+  return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('This photo could not be prepared for background removal.')), type, quality));
+}
+async function compressedPhotoForBria(): Promise<Blob> {
+  if (!(photo?.image instanceof HTMLCanvasElement)) throw new Error('Choose a photo before removing its background.');
+  const source = photo.image;
+  const maxBytes = 5_400_000;
+  for (const quality of [.9, .82, .74, .66]) {
+    const blob = await canvasToBlob(source, 'image/webp', quality);
+    if (blob.size <= maxBytes) return blob;
+    if (blob.type !== 'image/webp') break;
+  }
+  const scale = Math.min(1, 3000 / Math.max(source.width, source.height));
+  const resized = document.createElement('canvas');
+  resized.width = Math.max(1, Math.round(source.width * scale));
+  resized.height = Math.max(1, Math.round(source.height * scale));
+  resized.getContext('2d')!.drawImage(source, 0, 0, resized.width, resized.height);
+  for (const quality of [.82, .7, .58]) {
+    const blob = await canvasToBlob(resized, 'image/webp', quality);
+    if (blob.size <= maxBytes) return blob;
+    if (blob.type !== 'image/webp') break;
+  }
+  const png = await canvasToBlob(resized, 'image/png');
+  if (png.size <= maxBytes) return png;
+  throw new Error('This photo is too large for the background removal service. Choose a smaller photo.');
+}
+async function removeBackground(redraw: () => void) {
+  if (!photoUploaded || !photo || backgroundRemovalBusy || backgroundRemoved) return;
+  const sourcePhoto = photo;
+  const button = app.querySelector<HTMLButtonElement>('#remove-background');
+  const fileInput = app.querySelector<HTMLInputElement>('#photo-file');
+  const error = app.querySelector<HTMLElement>('#error');
+  if (!button) return;
+  backgroundRemovalBusy = true;
+  button.disabled = true; button.textContent = 'Removing background…';
+  if (fileInput) fileInput.disabled = true;
+  if (error) error.hidden = true;
+  try {
+    const blob = await compressedPhotoForBria();
+    const extension = blob.type === 'image/png' ? 'png' : blob.type === 'image/jpeg' ? 'jpg' : 'webp';
+    const form = new FormData(); form.append('image', blob, `pressed-photo.${extension}`);
+    const response = await fetch('/api/remove-bg', { method: 'POST', body: form });
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({})) as { error?: string };
+      throw new Error(body.error ?? `Background removal failed (${response.status}).`);
+    }
+    const resultBlob = await response.blob();
+    if (!resultBlob.type.startsWith('image/')) throw new Error('Bria returned an invalid image. Please try again.');
+    const bitmap = await createImageBitmap(resultBlob);
+    if (photo !== sourcePhoto) { bitmap.close(); return; }
+    photo = { ...sourcePhoto, image: bitmap, width: bitmap.width, height: bitmap.height, transform: photoTransform };
+    backgroundRemoved = true;
+    app.querySelector('#photo-state')!.textContent = 'Background removed';
+    button.textContent = 'Background removed ✓';
+    app.querySelector<HTMLElement>('#error')!.hidden = true;
+    redraw();
+  } catch (error) {
+    const message = error instanceof TypeError
+      ? 'Could not reach the local Python service. Start it with python server/app.py.'
+      : error instanceof Error ? error.message : 'Background removal failed. Please try again.';
+    showError(message);
+  } finally {
+    backgroundRemovalBusy = false;
+    if (fileInput) fileInput.disabled = false;
+    if (!backgroundRemoved) { button.disabled = !photoUploaded; button.textContent = 'Remove background'; }
+  }
+}
+function cleanupPhoto() {
+  if (photo?.image && typeof ImageBitmap !== 'undefined' && photo.image instanceof ImageBitmap) photo.image.close();
+  if (photoUrl) URL.revokeObjectURL(photoUrl);
+  photoUrl = null;
+}
 function showError(message: string) { const el = app.querySelector<HTMLElement>('#error'); if (el) { el.innerHTML = `<span class="error-mark" aria-hidden="true">!</span><span>${escapeHtml(message)}</span>`; el.hidden = false; } }
 function showPow() {
   const burst = app.querySelector<HTMLElement>('#pow');
