@@ -10,8 +10,8 @@
 
 ## Features
 
-- Start from Black Square or Duotone templates.
-- Edit text and colors, reposition and zoom photos, adjust grain, and export 3000 × 3000 PNGs.
+- Start from MBDTF or Duotone templates.
+- Reposition and zoom photos, adjust blur or grain, edit colors and text, and export 3000 × 3000 PNGs.
 - Edit and export photos locally in your browser. Optional background removal sends the selected photo to Bria through a local Python service.
 - Use bundled Inter fonts for offline canvas rendering.
 
@@ -61,13 +61,13 @@ Each template is a typed TypeScript object in `src/templates/<id>.ts` with `id`,
 - `text`: text that can use `{fieldId}` placeholders, with font, size, weight, color, alignment, letter spacing, line height, position, max width and auto-shrink.
 - `overlay`: full-canvas deterministic grain and/or vignette.
 
-Filters are pure `ImageData` transforms. `duotone` takes `shadow` and `highlight` colors, `grain` takes an amount, and `contrast` and `vignette` take amounts. Fields have an `id`, user-facing `label`, and `defaultValue`. Set `type: 'color'` to render a color input.
+`duotone`, `grain`, `contrast`, and `vignette` are pure `ImageData` transforms. `blur` uses the canvas filter pipeline and scales with the preview or export resolution. Template `adjustments` define editor sliders with an `id`, `label`, range, `defaultValue`, optional unit, and a target such as a photo filter or overlay noise. Fields have an `id`, user-facing `label`, and `defaultValue`. Set `type: 'color'` to render a color input.
 
 ## How to add a template
 
 1. Create `src/templates/<your-id>.ts` and export a `Template` object.
 2. Add its import and object to `src/templates/index.ts`.
-3. Add text placeholders only for field IDs declared on that template.
+3. Add text placeholders only for field IDs declared on that template. Add slider controls through the template's optional `adjustments` list.
 
 The editor discovers controls and renders thumbnails from the registry. No renderer changes are needed for a new template that uses the documented layer and filter types.
 

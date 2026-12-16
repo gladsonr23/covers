@@ -28,6 +28,7 @@ let backgroundRemovalBusy = false;
 let backgroundRemoved = false;
 
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]!));
+const adjustmentText = (value: string, unit = '') => unit === '%' ? `${value}%` : unit ? `${value} ${unit}` : value;
 const printDefs = `<svg class="comic-defs" aria-hidden="true" focusable="false"><defs><filter id="rough-ink" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="1" seed="11" result="roughness"/><feDisplacementMap in="SourceGraphic" in2="roughness" scale="2.5" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>`;
 const footerMarkup = () => `<footer class="gallery-footer"><div class="footer-copy"><span>Pressed is a fan-made tool. Not affiliated with any artist, label or studio.</span><span>© ${new Date().getFullYear()} Maja P</span></div></footer>`;
 const sample = (): PhotoInput => {
@@ -75,7 +76,10 @@ function renderHome() {
 
 function openEditor(id: string) {
   active = getTemplate(id) ?? templates[0]!;
-  values = Object.fromEntries(active.fields.map(f => [f.id, f.defaultValue]));
+  values = Object.fromEntries([
+    ...active.fields.map(field => [field.id, field.defaultValue]),
+    ...(active.adjustments ?? []).map(adjustment => [adjustment.id, String(adjustment.defaultValue)])
+  ]);
   cleanupPhoto();
   photoTransform = { zoom: 1, x: 0, y: 0 }; photo = sample();
   photoUploaded = false; backgroundRemovalBusy = false; backgroundRemoved = false;
@@ -85,7 +89,10 @@ function openEditor(id: string) {
 function renderEditor() {
   if (!active) return;
   const t = active;
-  const hasGrain = t.layers.some(layer => layer.type === 'overlay' && Boolean(layer.noise));
+  const adjustmentControls = (t.adjustments ?? []).map(adjustment => {
+    const value = values[adjustment.id] ?? String(adjustment.defaultValue);
+    return `<div class="control-section filter-control"><div class="control-label-row"><span class="control-heading"><label for="${escapeHtml(adjustment.id)}">${escapeHtml(adjustment.label)}</label></span><span class="micro-note" id="${escapeHtml(adjustment.id)}-value">${adjustmentText(escapeHtml(value), adjustment.unit)}</span></div><input id="${escapeHtml(adjustment.id)}" data-adjustment="${escapeHtml(adjustment.id)}" class="range" type="range" min="${adjustment.min}" max="${adjustment.max}" step="${adjustment.step}" value="${escapeHtml(value)}" aria-label="${escapeHtml(adjustment.label)}"></div>`;
+  }).join('');
   app.innerHTML = `<div class="gallery-screen editor-screen">${printDefs}<header class="topbar gallery-banner editor-topbar"><button class="back-button" id="back" aria-label="Back to templates">← <span>Templates</span></button><a class="brand editor-brand" href="#" aria-label="Pressed home"><img class="brand-mark" src="/brand/logo-mark.svg" alt=""></a><span class="local-note"><span class="status-dot"></span> Local editing · online removal</span></header>
   <main class="editor"><section class="stage" aria-label="Cover preview"><div class="painting-frame"><div class="canvas-shell" id="canvas-shell"><canvas id="preview" aria-label="Live cover preview"></canvas><div class="empty-hint" id="empty-hint" hidden><span class="empty-burst" aria-hidden="true">✦</span><span>Drop a photo here<br>or choose one below</span></div></div></div><div class="preview-caption"><span><span class="preview-dot"></span> LIVE PREVIEW</span><span>Square · 3000 × 3000 px</span></div></section>
   <aside class="panel"><div class="panel-head"><p class="eyebrow">YOUR CANVAS</p><h1>${escapeHtml(t.name)}</h1><p>Make it feel like yours.</p></div>
@@ -93,7 +100,7 @@ function renderEditor() {
   <button class="text-button remove-bg-button" id="remove-background" type="button" disabled>Remove background</button><p class="helper-text remove-bg-note">Sends this photo to Bria and uses your API credits.</p>
   <div class="zoom-row"><span class="control-heading"><label for="zoom">Photo zoom</label></span><button class="text-button" id="reset-photo" type="button">Reset</button></div><input id="zoom" class="range" type="range" min="1" max="3" step="0.01" value="1" aria-label="Photo zoom"><p class="helper-text">Drag the preview to reposition</p></div>
   <div class="field-list">${t.fields.map(field => field.type === 'color' ? `<div class="field-row color-field"><label for="field-${field.id}">${escapeHtml(field.label)}</label><input id="field-${field.id}" data-field="${field.id}" type="color" value="${escapeHtml(values[field.id] ?? field.defaultValue)}" aria-label="${escapeHtml(field.label)}"></div>` : `<div class="field-row"><label for="field-${field.id}">${escapeHtml(field.label)}</label><input id="field-${field.id}" data-field="${field.id}" type="text" maxlength="100" value="${escapeHtml(values[field.id] ?? field.defaultValue)}"></div>`).join('')}</div>
-  ${hasGrain ? `<div class="control-section filter-control"><div class="control-label-row"><span class="control-heading"><label for="grain">Film grain</label></span><span class="micro-note" id="grain-value">12%</span></div><input id="grain" class="range" type="range" min="0" max="35" value="12" aria-label="Film grain strength"></div>` : ''}
+  ${adjustmentControls}
   <button class="download-button" id="download"><span data-copy="Download PNG">Download PNG</span><span class="download-icon">↓</span></button><div class="pow-feedback" id="pow" role="status" aria-live="polite" hidden><svg class="pow-burst-art" viewBox="0 0 180 130" aria-hidden="true"><polygon points="90,3 108,29 140,12 140,43 175,47 153,69 177,94 143,94 135,126 108,103 83,128 70,99 37,115 45,83 8,72 39,57 20,27 57,35 68,6" fill="var(--mustard)" stroke="var(--ink)" stroke-width="7"/></svg><span>POW!</span></div><p class="privacy-note"><span>◉</span> Photos stay local unless you remove a background. Removal is sent to Bria.</p><div class="error-message" id="error" role="alert" hidden></div></aside></main>
   ${footerMarkup()}</div>`;
   const canvas = app.querySelector<HTMLCanvasElement>('#preview')!;
@@ -107,7 +114,7 @@ function renderEditor() {
       if (canvas.width !== pixels || canvas.height !== pixels) { canvas.width = pixels; canvas.height = pixels; canvas.style.width = `${size}px`; canvas.style.height = `${size}px`; }
       const context = canvas.getContext('2d');
       if (!context) throw new Error('The preview canvas is unavailable.');
-      const renderTemplateCopy = makeTemplate(active, Number((app.querySelector<HTMLInputElement>('#grain')?.value ?? 12)) / 100);
+      const renderTemplateCopy = makeTemplate(active, values);
       renderTemplate(renderTemplateCopy, values, photo ? { ...photo, transform: photoTransform } : null, context, scale);
     } catch (error) {
       console.error('Pressed preview render failed.', error);
@@ -128,7 +135,14 @@ function renderEditor() {
   app.querySelector<HTMLInputElement>('#zoom')!.addEventListener('input', event => { photoTransform.zoom = Number((event.currentTarget as HTMLInputElement).value); scheduleRender(); });
   app.querySelector<HTMLButtonElement>('#remove-background')!.addEventListener('click', () => { void removeBackground(scheduleRender); });
   app.querySelector('#reset-photo')!.addEventListener('click', () => { photoTransform = { zoom: 1, x: 0, y: 0 }; app.querySelector<HTMLInputElement>('#zoom')!.value = '1'; scheduleRender(); });
-  app.querySelector<HTMLInputElement>('#grain')?.addEventListener('input', event => { const input = event.currentTarget as HTMLInputElement; app.querySelector('#grain-value')!.textContent = `${input.value}%`; scheduleRender(); });
+  app.querySelectorAll<HTMLInputElement>('[data-adjustment]').forEach(input => input.addEventListener('input', () => {
+    const id = input.dataset.adjustment!;
+    const adjustment = t.adjustments?.find(item => item.id === id);
+    values[id] = input.value;
+    const output = app.querySelector<HTMLElement>(`#${id}-value`);
+    if (output) output.textContent = adjustmentText(input.value, adjustment?.unit);
+    scheduleRender();
+  }));
   const file = app.querySelector<HTMLInputElement>('#photo-file')!;
   file.addEventListener('change', () => { const chosen = file.files?.[0]; if (chosen) void usePhoto(chosen, scheduleRender); file.value = ''; });
   shell.addEventListener('pointerdown', event => {
@@ -172,7 +186,7 @@ function renderEditor() {
       const output = document.createElement('canvas'); output.width = active.width; output.height = active.height;
       const outputContext = output.getContext('2d');
       if (!outputContext) throw new Error('The export canvas is unavailable.');
-      renderTemplate(makeTemplate(active, Number(app.querySelector<HTMLInputElement>('#grain')?.value ?? 12) / 100), values, photo ? { ...photo, transform: photoTransform } : null, outputContext, 1);
+      renderTemplate(makeTemplate(active, values), values, photo ? { ...photo, transform: photoTransform } : null, outputContext, 1);
       const blob = await new Promise<Blob>((resolve, reject) => output.toBlob(result => result ? resolve(result) : reject(new Error('PNG export could not be created.')), 'image/png'));
       const url = URL.createObjectURL(blob), a = document.createElement('a'), now = new Date();
       const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -184,14 +198,24 @@ function renderEditor() {
   window.addEventListener('resize', onResize, { passive: true });
 }
 
-function makeTemplate(template: Template, _grain: number): Template {
+function makeTemplate(template: Template, inputValues: Record<string, string>): Template {
   const copy = structuredClone(template) as Template;
-  const shadow = values.shadow ?? '#fa4f88', highlight = values.highlight ?? '#365de7';
+  const shadow = inputValues.shadow ?? '#fa4f88', highlight = inputValues.highlight ?? '#365de7';
   for (const layer of copy.layers) if (layer.type === 'photo') for (const filter of layer.filters ?? []) {
     if (filter.type === 'duotone') { filter.shadow = shadow; filter.highlight = highlight; }
   }
-  const overlay = copy.layers.find(l => l.type === 'overlay');
-  if (overlay?.type === 'overlay') overlay.noise = _grain;
+  for (const adjustment of copy.adjustments ?? []) {
+    const amount = Number(inputValues[adjustment.id] ?? adjustment.defaultValue);
+    if (!Number.isFinite(amount)) continue;
+    if (adjustment.target.type === 'overlay') {
+      const overlay = copy.layers.find(layer => layer.type === 'overlay');
+      if (overlay?.type === 'overlay') overlay[adjustment.target.property] = amount * (adjustment.target.scale ?? 1);
+    } else {
+      for (const layer of copy.layers) if (layer.type === 'photo') {
+        for (const filter of layer.filters ?? []) if (filter.type === adjustment.target.filter) filter.amount = amount;
+      }
+    }
+  }
   return copy;
 }
 

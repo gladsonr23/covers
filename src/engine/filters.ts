@@ -1,4 +1,4 @@
-import type { PhotoFilter } from '../types';
+import type { PixelPhotoFilter } from '../types';
 
 function rgb(hex: string): [number, number, number] {
   const clean = hex.replace('#', '');
@@ -7,7 +7,7 @@ function rgb(hex: string): [number, number, number] {
   return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
 }
 
-export function applyFilters(image: ImageData, filters: PhotoFilter[], seed = 42): ImageData {
+export function applyFilters(image: ImageData, filters: PixelPhotoFilter[], seed = 42): ImageData {
   const data = new Uint8ClampedArray(image.data);
   const w = image.width, h = image.height;
   for (const filter of filters) {

@@ -1,0 +1,27 @@
+import type { Template } from '../types';
+
+export const mbdtf: Template = {
+  id: 'mbdtf',
+  name: 'MBDTF',
+  width: 3000,
+  height: 3000,
+  fields: [],
+  adjustments: [
+    {
+      id: 'blur',
+      label: 'Photo blur',
+      min: 0,
+      max: 40,
+      step: 1,
+      defaultValue: 0,
+      unit: 'px',
+      target: { type: 'photo-filter', filter: 'blur' }
+    }
+  ],
+  layers: [
+    { type: 'rect', fill: '#ED1B3B' },
+    { type: 'overlay', noise: 0.035 },
+    { type: 'rect', fill: '#E5BE5A', x: 720, y: 720, w: 1560, h: 1560 },
+    { type: 'photo', x: 752, y: 752, w: 1496, h: 1496, fit: 'cover', filters: [{ type: 'blur', amount: 0 }] }
+  ]
+};

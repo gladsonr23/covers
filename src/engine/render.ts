@@ -21,13 +21,32 @@ function drawPhoto(ctx: CanvasRenderingContext2D, layer: Extract<Layer, {type:'p
   const photoScale = base * (photo.transform?.zoom ?? 1), dw = photo.width * photoScale, dh = photo.height * photoScale;
   const dx = layer.x + (layer.w - dw) / 2 + (photo.transform?.x ?? 0) * layer.w;
   const dy = layer.y + (layer.h - dh) / 2 + (photo.transform?.y ?? 0) * layer.h;
-  if (layer.filters?.length) {
+  const filters = layer.filters ?? [];
+  const pixelFilters = filters.filter(filter => filter.type !== 'blur');
+  const blurAmount = Math.max(0, ...filters.filter((filter): filter is Extract<typeof filter, { type: 'blur' }> => filter.type === 'blur').map(filter => filter.amount));
+  if (pixelFilters.length || blurAmount > 0) {
+    const blurPixels = blurAmount * renderScale;
+    const padding = blurPixels > 0 ? Math.ceil(blurPixels * 3) : 0;
     const temp = document.createElement('canvas');
-    temp.width = Math.max(1, Math.round(layer.w * renderScale)); temp.height = Math.max(1, Math.round(layer.h * renderScale));
-    const tc = temp.getContext('2d')!;
-    tc.drawImage(photo.image, (dx - layer.x) * renderScale, (dy - layer.y) * renderScale, dw * renderScale, dh * renderScale);
-    tc.putImageData(applyFilters(tc.getImageData(0, 0, temp.width, temp.height), layer.filters), 0, 0);
-    ctx.drawImage(temp, layer.x, layer.y, layer.w, layer.h);
+    temp.width = Math.max(1, Math.round(layer.w * renderScale)) + padding * 2;
+    temp.height = Math.max(1, Math.round(layer.h * renderScale)) + padding * 2;
+    const tc = temp.getContext('2d');
+    if (!tc) throw new Error('The photo effect canvas is unavailable.');
+    tc.drawImage(photo.image, padding + (dx - layer.x) * renderScale, padding + (dy - layer.y) * renderScale, dw * renderScale, dh * renderScale);
+    if (pixelFilters.length) tc.putImageData(applyFilters(tc.getImageData(0, 0, temp.width, temp.height), pixelFilters), 0, 0);
+
+    let processed = temp;
+    if (blurPixels > 0) {
+      const blurred = document.createElement('canvas');
+      blurred.width = temp.width; blurred.height = temp.height;
+      const blurContext = blurred.getContext('2d');
+      if (!blurContext) throw new Error('The photo blur canvas is unavailable.');
+      blurContext.filter = `blur(${blurPixels}px)`;
+      blurContext.drawImage(temp, 0, 0);
+      blurContext.filter = 'none';
+      processed = blurred;
+    }
+    ctx.drawImage(processed, layer.x - padding / renderScale, layer.y - padding / renderScale, processed.width / renderScale, processed.height / renderScale);
   } else ctx.drawImage(photo.image, dx, dy, dw, dh);
   ctx.restore();
 }

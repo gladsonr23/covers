@@ -1,6 +1,9 @@
 import type { Template } from '../types';
 export const duotone: Template = {
   id: 'duotone', name: 'Duotone', width: 3000, height: 3000,
+  adjustments: [
+    { id: 'grain', label: 'Film grain', min: 0, max: 35, step: 1, defaultValue: 12, unit: '%', target: { type: 'overlay', property: 'noise', scale: 0.01 } }
+  ],
   fields: [
     { id: 'title', label: 'Title', defaultValue: 'AFTER HOURS' },
     { id: 'subtitle', label: 'Subtitle', defaultValue: 'A collection of little moments' },
