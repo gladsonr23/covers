@@ -9,7 +9,7 @@ import '@fontsource/comic-neue/400.css';
 import '@fontsource/comic-neue/700.css';
 import './style.css';
 import { templates, getTemplate } from './templates';
-import { renderTemplate, loadTemplateFonts, type PhotoInput } from './engine/render';
+import { renderTemplate, loadTemplateResources, type PhotoInput } from './engine/render';
 import type { PhotoTransform, Template } from './types';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -62,14 +62,14 @@ function renderHome() {
     <div class="template-grid">${templates.map((t, index) => `<button class="template-card" data-template="${t.id}" aria-label="Create with ${escapeHtml(t.name)}"><span class="thumb-wrap"><span class="thumb-mat"><canvas data-thumb="${t.id}" aria-hidden="true"></canvas><span class="card-arrow" aria-hidden="true">↗</span></span></span><span class="card-meta"><span class="panel-number" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span><span class="plaque-copy"><span class="card-title">${escapeHtml(t.name)}</span><span class="card-sub">3000 × 3000 · Square</span></span><span class="panel-stamp" aria-hidden="true">✦</span></span></button>`).join('')}</div>
     </main>${footerMarkup()}</div>`;
   const demo = sample();
-  for (const t of templates) void loadTemplateFonts(t).then(() => {
+  for (const t of templates) void loadTemplateResources(t).then(() => {
     const canvas = app.querySelector<HTMLCanvasElement>(`[data-thumb="${t.id}"]`);
     if (!canvas) return;
     canvas.width = 480; canvas.height = 480;
     const neutralPreview: Record<string, string> = { title: 'YOUR TITLE', subtitle: 'a collection of little moments' };
     renderTemplate(t, Object.fromEntries(t.fields.map(f => [f.id, neutralPreview[f.id] ?? f.defaultValue])), demo, canvas.getContext('2d')!, .16);
   }).catch(error => {
-    console.error(`Pressed could not load fonts for the ${t.name} thumbnail.`, error);
+    console.error(`Pressed could not load template resources for the ${t.name} thumbnail.`, error);
   });
   app.querySelectorAll<HTMLButtonElement>('[data-template]').forEach(button => button.addEventListener('click', () => openEditor(button.dataset.template!)));
 }
@@ -122,9 +122,9 @@ function renderEditor() {
     }
   };
   const scheduleRender = () => { cancelAnimationFrame(previewFrame); previewFrame = requestAnimationFrame(render); };
-  void loadTemplateFonts(t).then(scheduleRender).catch(error => {
-    console.error(`Pressed could not load fonts for the ${t.name} editor.`, error);
-    showError('The text fonts could not be loaded. Check the local font files and try again.');
+  void loadTemplateResources(t).then(scheduleRender).catch(error => {
+    console.error(`Pressed could not load template resources for the ${t.name} editor.`, error);
+    showError('Template artwork or fonts could not be loaded. Check the local files and try again.');
   });
   const resize = new ResizeObserver(scheduleRender); resize.observe(shell);
   const onResize = () => scheduleRender();
@@ -182,7 +182,7 @@ function renderEditor() {
     if (busy || !active) return; busy = true;
     const button = app.querySelector<HTMLButtonElement>('#download')!; button.disabled = true; button.querySelector('span')!.textContent = 'Preparing your cover…';
     try {
-      await loadTemplateFonts(active);
+      await loadTemplateResources(active);
       const output = document.createElement('canvas'); output.width = active.width; output.height = active.height;
       const outputContext = output.getContext('2d');
       if (!outputContext) throw new Error('The export canvas is unavailable.');

@@ -29,6 +29,11 @@ describe('template registry', () => {
     });
     expect(mbdtf?.layers.some(layer => layer.type === 'photo' && layer.filters?.some(filter => filter.type === 'mosaic' && filter.amount === 0))).toBe(true);
   });
+
+  it('places a Parental Advisory badge in the lower-right of MBDTF artwork', () => {
+    const mbdtf = templates.find(template => template.id === 'mbdtf');
+    expect(mbdtf?.layers).toContainEqual({ type: 'image', src: '/brand/parental-advisory.png', x: 2500, y: 2620, w: 400, h: 280 });
+  });
 });
 
 describe('filters', () => {

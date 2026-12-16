@@ -4,11 +4,33 @@ import { fitTextSize, wrapText } from './text';
 
 export interface PhotoInput { image: CanvasImageSource; width: number; height: number; transform?: PhotoTransform; }
 const resolve = (text: string, values: Record<string, string>) => text.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? '');
+const templateImages = new Map<string, HTMLImageElement>();
+const templateImageLoads = new Map<string, Promise<void>>();
 
-export async function loadTemplateFonts(template: Template): Promise<void> {
-  const fonts = new Set(template.layers.flatMap(l => l.type === 'text' ? [`${l.weight} ${l.size}px "${l.fontFamily}"`] : []));
-  await Promise.all([...fonts].map(font => document.fonts.load(font)));
+function loadTemplateImage(src: string): Promise<void> {
+  if (templateImages.has(src)) return Promise.resolve();
+  const currentLoad = templateImageLoads.get(src);
+  if (currentLoad) return currentLoad;
+  const loading = new Promise<void>((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => { templateImages.set(src, image); resolve(); };
+    image.onerror = () => { templateImageLoads.delete(src); reject(new Error(`Could not load template image ${src}.`)); };
+    image.src = src;
+  });
+  templateImageLoads.set(src, loading);
+  return loading;
 }
+
+export async function loadTemplateResources(template: Template): Promise<void> {
+  const fonts = new Set(template.layers.flatMap(l => l.type === 'text' ? [`${l.weight} ${l.size}px "${l.fontFamily}"`] : []));
+  const images = new Set(template.layers.flatMap(layer => layer.type === 'image' ? [layer.src] : []));
+  await Promise.all([
+    ...[...fonts].map(font => document.fonts.load(font)),
+    ...[...images].map(loadTemplateImage)
+  ]);
+}
+
+export const loadTemplateFonts = loadTemplateResources;
 
 function roundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r = 0) {
   ctx.beginPath(); ctx.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2));
@@ -67,7 +89,11 @@ export function renderTemplate(template: Template, values: Record<string, string
       const g = ctx.createLinearGradient(layer.x, layer.y, layer.angle === 90 ? layer.x : layer.x + layer.w, layer.angle === 90 ? layer.y + layer.h : layer.y);
       g.addColorStop(0, layer.from); g.addColorStop(1, layer.to); ctx.fillStyle = g; ctx.fillRect(layer.x, layer.y, layer.w, layer.h);
     } else if (layer.type === 'photo') drawPhoto(ctx, layer, photo, scale);
-    else if (layer.type === 'text') {
+    else if (layer.type === 'image') {
+      const image = templateImages.get(layer.src);
+      if (!image) throw new Error(`Template image was not preloaded: ${layer.src}`);
+      ctx.drawImage(image, layer.x, layer.y, layer.w, layer.h);
+    } else if (layer.type === 'text') {
       const content = resolve(layer.content, values); const maxWidth = layer.maxWidth ?? template.width;
       const size = fitTextSize(ctx, content, layer, maxWidth);
       ctx.font = `${layer.weight} ${size}px "${layer.fontFamily}"`; ctx.fillStyle = layer.color; ctx.textAlign = layer.align;

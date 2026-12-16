@@ -12,6 +12,7 @@
 
 - Start from MBDTF or Duotone templates.
 - Reposition and zoom photos, adjust mosaic blocks or grain, edit colors and text, and export 3000 × 3000 PNGs.
+- MBDTF includes the supplied Parental Advisory badge in the lower-right of the cover artwork.
 - Edit and export photos locally in your browser. Optional background removal sends the selected photo to Bria through a local Python service.
 - Use bundled Inter fonts for offline canvas rendering.
 

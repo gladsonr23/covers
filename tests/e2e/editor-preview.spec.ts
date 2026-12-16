@@ -160,6 +160,14 @@ test('MBDTF keeps the photo centered and applies mosaic blocks to preview and PN
   const goldFrame = await sharp(crispPath).extract({ left: 730, top: 1500, width: 1, height: 1 }).removeAlpha().raw().toBuffer();
   expect(goldFrame[0]!).toBeGreaterThan(180);
   expect(goldFrame[1]!).toBeGreaterThan(130);
+  const advisory = await sharp(crispPath).extract({ left: 2500, top: 2620, width: 400, height: 280 }).removeAlpha().raw().toBuffer();
+  let advisoryInk = 0, advisoryBone = 0;
+  for (let i = 0; i < advisory.length; i += 3) {
+    if (advisory[i]! < 60 && advisory[i + 1]! < 45 && advisory[i + 2]! < 60) advisoryInk++;
+    if (advisory[i]! > 220 && advisory[i + 1]! > 200 && advisory[i + 2]! > 160) advisoryBone++;
+  }
+  expect(advisoryInk).toBeGreaterThan(40_000);
+  expect(advisoryBone).toBeGreaterThan(30_000);
 
   await page.locator('#mosaic').evaluate(element => {
     const slider = element as HTMLInputElement;
