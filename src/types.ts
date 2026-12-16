@@ -4,11 +4,11 @@ export type PhotoFilter =
   | { type: 'grain'; amount: number }
   | { type: 'contrast'; amount: number }
   | { type: 'vignette'; amount: number }
-  | { type: 'blur'; amount: number };
-export type PixelPhotoFilter = Exclude<PhotoFilter, { type: 'blur' }>;
+  | { type: 'mosaic'; amount: number };
+export type PixelPhotoFilter = Exclude<PhotoFilter, { type: 'mosaic' }>;
 
 export type AdjustmentTarget =
-  | { type: 'photo-filter'; filter: 'blur' }
+  | { type: 'photo-filter'; filter: 'mosaic' }
   | { type: 'overlay'; property: 'noise'; scale?: number };
 export interface Adjustment {
   id: string;

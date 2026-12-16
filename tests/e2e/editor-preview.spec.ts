@@ -80,7 +80,7 @@ test('editor preview renders its sample and uploaded photo, then exports templat
   expect(consoleErrors).toEqual([]);
 });
 
-test('MBDTF keeps the photo centered and applies the blur slider to preview and PNG export', async ({ page }) => {
+test('MBDTF keeps the photo centered and applies mosaic blocks to preview and PNG export', async ({ page }) => {
   const pageErrors: string[] = [];
   page.on('pageerror', error => pageErrors.push(error.message));
   await page.goto('/');
@@ -89,8 +89,8 @@ test('MBDTF keeps the photo centered and applies the blur slider to preview and 
   const preview = page.locator('#preview');
   await expect(preview).toBeVisible();
   await expect(page.locator('#photo-state')).toHaveText('Sample preview');
-  await expect(page.locator('#blur')).toHaveValue('0');
-  await expect(page.locator('#blur-value')).toHaveText('0 px');
+  await expect(page.locator('#mosaic')).toHaveValue('0');
+  await expect(page.locator('#mosaic-value')).toHaveText('0 px');
 
   const previewVariance = () => preview.evaluate(canvasElement => {
     const canvas = canvasElement as HTMLCanvasElement;
@@ -112,20 +112,34 @@ test('MBDTF keeps the photo centered and applies the blur slider to preview and 
   });
   await expect.poll(previewVariance, { message: 'MBDTF should render its sample photo before upload' }).toBeGreaterThan(100);
 
+  const previewTransitions = () => preview.evaluate(canvasElement => {
+    const canvas = canvasElement as HTMLCanvasElement;
+    const context = canvas.getContext('2d')!;
+    const ratio = canvas.width / 3000;
+    const left = Math.floor(800 * ratio);
+    const right = Math.floor(2200 * ratio);
+    const top = Math.floor(1500 * ratio);
+    const { data } = context.getImageData(left, top, right - left, 1);
+    let transitions = 0;
+    for (let i = 4; i < data.length; i += 4) if (data[i] !== data[i - 4]) transitions++;
+    return transitions;
+  });
+
   const size = 96;
   const pixels = Buffer.alloc(size * size * 3);
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    const value = (Math.floor(x / 8) + Math.floor(y / 8)) % 2 === 0 ? 245 : 12;
+    const value = Math.round(x / (size - 1) * 255);
     const index = (y * size + x) * 3;
     pixels[index] = value;
     pixels[index + 1] = value;
     pixels[index + 2] = value;
   }
-  const checker = await sharp(pixels, { raw: { width: size, height: size, channels: 3 } }).png().toBuffer();
-  await page.locator('#photo-file').setInputFiles({ name: 'blur-checker.png', mimeType: 'image/png', buffer: checker });
-  await expect(page.locator('#photo-state')).toHaveText('blur-checker.png');
+  const gradient = await sharp(pixels, { raw: { width: size, height: size, channels: 3 } }).png().toBuffer();
+  await page.locator('#photo-file').setInputFiles({ name: 'mosaic-gradient.png', mimeType: 'image/png', buffer: gradient });
+  await expect(page.locator('#photo-state')).toHaveText('mosaic-gradient.png');
   await expect.poll(previewVariance, { message: 'uploaded image should render in the centered frame' }).toBeGreaterThan(100);
-  const crispPreviewVariance = await previewVariance();
+  await expect.poll(previewTransitions, { message: 'zero mosaic should keep the photo crisp' }).toBeGreaterThan(50);
+  const crispPreviewTransitions = await previewTransitions();
   const downloadCover = async () => {
     const downloadReady = page.waitForEvent('download');
     await page.locator('#download').click();
@@ -147,22 +161,20 @@ test('MBDTF keeps the photo centered and applies the blur slider to preview and 
   expect(goldFrame[0]!).toBeGreaterThan(180);
   expect(goldFrame[1]!).toBeGreaterThan(130);
 
-  await page.locator('#blur').evaluate(element => {
+  await page.locator('#mosaic').evaluate(element => {
     const slider = element as HTMLInputElement;
-    slider.value = '40';
+    slider.value = '120';
     slider.dispatchEvent(new Event('input', { bubbles: true }));
   });
-  await expect(page.locator('#blur-value')).toHaveText('40 px');
-  await expect.poll(previewVariance, { message: 'blur slider should visibly soften the live preview' }).toBeLessThan(crispPreviewVariance);
-  const blurryPath = await downloadCover();
-  const photoCrop = { left: 1100, top: 1100, width: 800, height: 800 };
-  const crispPhoto = await sharp(crispPath).extract(photoCrop).greyscale().raw().toBuffer();
-  const blurryPhoto = await sharp(blurryPath).extract(photoCrop).greyscale().raw().toBuffer();
-  const variance = (buffer: Buffer) => {
-    const values = [...buffer];
-    const mean = values.reduce((total, value) => total + value, 0) / values.length;
-    return values.reduce((total, value) => total + (value - mean) ** 2, 0) / values.length;
+  await expect(page.locator('#mosaic-value')).toHaveText('120 px');
+  await expect.poll(previewTransitions, { message: 'mosaic slider should create larger blocks in the live preview' }).toBeLessThan(crispPreviewTransitions * 0.6);
+  const mosaicPath = await downloadCover();
+  const lineTransitions = async (path: string) => {
+    const line = await sharp(path).extract({ left: 760, top: 1500, width: 1480, height: 1 }).greyscale().raw().toBuffer();
+    let transitions = 0;
+    for (let i = 1; i < line.length; i++) if (line[i] !== line[i - 1]) transitions++;
+    return transitions;
   };
-  expect(variance(blurryPhoto)).toBeLessThan(variance(crispPhoto));
+  expect(await lineTransitions(mosaicPath)).toBeLessThan((await lineTransitions(crispPath)) * 0.6);
   expect(pageErrors).toEqual([]);
 });

@@ -12,22 +12,22 @@ describe('template registry', () => {
     }
   });
 
-  it('replaces Black Square with MBDTF and exposes a zero-default photo blur control', () => {
+  it('replaces Black Square with MBDTF and exposes a zero-default mosaic adjustment', () => {
     const mbdtf = templates.find(template => template.id === 'mbdtf');
     expect(templates.some(template => template.id === 'black-square')).toBe(false);
     expect(mbdtf?.name).toBe('MBDTF');
     expect([mbdtf?.width, mbdtf?.height]).toEqual([3000, 3000]);
     expect(mbdtf?.adjustments).toContainEqual({
-      id: 'blur',
-      label: 'Photo blur',
+      id: 'mosaic',
+      label: 'Mosaic blur',
       min: 0,
-      max: 40,
+      max: 120,
       step: 1,
       defaultValue: 0,
       unit: 'px',
-      target: { type: 'photo-filter', filter: 'blur' }
+      target: { type: 'photo-filter', filter: 'mosaic' }
     });
-    expect(mbdtf?.layers.some(layer => layer.type === 'photo' && layer.filters?.some(filter => filter.type === 'blur' && filter.amount === 0))).toBe(true);
+    expect(mbdtf?.layers.some(layer => layer.type === 'photo' && layer.filters?.some(filter => filter.type === 'mosaic' && filter.amount === 0))).toBe(true);
   });
 });
 

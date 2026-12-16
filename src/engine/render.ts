@@ -22,31 +22,35 @@ function drawPhoto(ctx: CanvasRenderingContext2D, layer: Extract<Layer, {type:'p
   const dx = layer.x + (layer.w - dw) / 2 + (photo.transform?.x ?? 0) * layer.w;
   const dy = layer.y + (layer.h - dh) / 2 + (photo.transform?.y ?? 0) * layer.h;
   const filters = layer.filters ?? [];
-  const pixelFilters = filters.filter(filter => filter.type !== 'blur');
-  const blurAmount = Math.max(0, ...filters.filter((filter): filter is Extract<typeof filter, { type: 'blur' }> => filter.type === 'blur').map(filter => filter.amount));
-  if (pixelFilters.length || blurAmount > 0) {
-    const blurPixels = blurAmount * renderScale;
-    const padding = blurPixels > 0 ? Math.ceil(blurPixels * 3) : 0;
+  const pixelFilters = filters.filter(filter => filter.type !== 'mosaic');
+  const mosaicAmount = Math.max(0, ...filters.filter((filter): filter is Extract<typeof filter, { type: 'mosaic' }> => filter.type === 'mosaic').map(filter => filter.amount));
+  if (pixelFilters.length || mosaicAmount > 0) {
+    const outputWidth = Math.max(1, Math.round(layer.w * renderScale));
+    const outputHeight = Math.max(1, Math.round(layer.h * renderScale));
     const temp = document.createElement('canvas');
-    temp.width = Math.max(1, Math.round(layer.w * renderScale)) + padding * 2;
-    temp.height = Math.max(1, Math.round(layer.h * renderScale)) + padding * 2;
+    temp.width = outputWidth;
+    temp.height = outputHeight;
     const tc = temp.getContext('2d');
     if (!tc) throw new Error('The photo effect canvas is unavailable.');
-    tc.drawImage(photo.image, padding + (dx - layer.x) * renderScale, padding + (dy - layer.y) * renderScale, dw * renderScale, dh * renderScale);
+    tc.drawImage(photo.image, (dx - layer.x) * renderScale, (dy - layer.y) * renderScale, dw * renderScale, dh * renderScale);
     if (pixelFilters.length) tc.putImageData(applyFilters(tc.getImageData(0, 0, temp.width, temp.height), pixelFilters), 0, 0);
 
     let processed = temp;
-    if (blurPixels > 0) {
-      const blurred = document.createElement('canvas');
-      blurred.width = temp.width; blurred.height = temp.height;
-      const blurContext = blurred.getContext('2d');
-      if (!blurContext) throw new Error('The photo blur canvas is unavailable.');
-      blurContext.filter = `blur(${blurPixels}px)`;
-      blurContext.drawImage(temp, 0, 0);
-      blurContext.filter = 'none';
-      processed = blurred;
+    if (mosaicAmount > 0) {
+      const blockPixels = mosaicAmount * renderScale;
+      const mosaic = document.createElement('canvas');
+      mosaic.width = Math.max(1, Math.ceil(outputWidth / blockPixels));
+      mosaic.height = Math.max(1, Math.ceil(outputHeight / blockPixels));
+      const mosaicContext = mosaic.getContext('2d');
+      if (!mosaicContext) throw new Error('The mosaic photo canvas is unavailable.');
+      mosaicContext.imageSmoothingEnabled = true;
+      mosaicContext.drawImage(temp, 0, 0, temp.width, temp.height, 0, 0, mosaic.width, mosaic.height);
+      processed = mosaic;
     }
-    ctx.drawImage(processed, layer.x - padding / renderScale, layer.y - padding / renderScale, processed.width / renderScale, processed.height / renderScale);
+    ctx.save();
+    if (mosaicAmount > 0) ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(processed, layer.x, layer.y, layer.w, layer.h);
+    ctx.restore();
   } else ctx.drawImage(photo.image, dx, dy, dw, dh);
   ctx.restore();
 }
