@@ -18,6 +18,23 @@
 
 [How to add a template](#how-to-add-a-template)
 
+## Roadmap
+
+| Version | Engine features | Templates | Status |
+| --- | --- | --- | --- |
+| **v1.0** | Canvas renderer, photo crop and zoom, editable text, mosaic adjustment, PNG export, printed-comic UI, Pressed logo, and sticker tools | MBDTF with Parental Advisory badge, Duotone | **Done** |
+| **v1.1** | Reuse the existing renderer and filters | Clear Case, Polaroid, Boarding Pass with a decorative barcode | Next |
+| **v1.2** | Scannable barcode and QR drawing, rounded photo slots | Rookie trading card, Concert ticket stub | Planned |
+| **v1.3** | Fictional ID fields and hologram strip | Stark-style ID, fictional lab ID | Planned |
+| **v2.0** | Tint, vignette, stronger grain, halftone, and soft color grade | Soft Pastel Cover, Loud Red, Night Tint, Pastel Pop, Travel Guide | Planned |
+| **v2.1** | Move and resize text and stickers, layer order, snapping, undo/redo, keyboard positioning, and local save/resume | Now Playing card, Mixtape J-card, Cassette label, Tour poster | Planned |
+| **v2.2** | Custom font picker and typography controls | Typography options for existing templates | Planned |
+| **v3.0** | Import a user-provided Spotify data export locally, with no account connection | Top-tracks Receipt, Pack-opening of your top songs | Planned |
+| **v3.1** | 3D tilt and mockup rendering | Vinyl sleeve, tilting trading cards | Planned |
+| **v4.0** | Gallery search, installable PWA, settings-only share links, and downloadable local project files | More templates | Planned |
+
+Images stay in the browser for editing and export. Share links are planned to contain design settings only, with photos kept local.
+
 ## Run locally
 
 1. Install Node.js, npm, and Python 3.11 or newer.
@@ -51,18 +68,6 @@ Background removal sends the selected image to Bria and uses your API credits. B
 Run unit tests with `npm test`, the browser preview/upload/export smoke test with `npm run test:e2e` (Google Chrome must be installed), and a production build with `npm run build`.
 
 Regenerate the brand PNGs and outlined wordmark with `npm run build:brand`.
-
-## Template format
-
-Each template is a typed TypeScript object in `src/templates/<id>.ts` with `id`, `name`, `width`, `height`, `layers` and `fields`. The renderer draws layers in order. Supported layer types are:
-
-- `rect`: a filled rectangle (defaults to the full canvas).
-- `gradient`: a linear gradient between two colors.
-- `photo`: a clipped photo slot with position, dimensions, optional radius, `cover`/`contain` fit and an ordered filter list.
-- `text`: text that can use `{fieldId}` placeholders, with font, size, weight, color, alignment, letter spacing, line height, position, max width and auto-shrink.
-- `overlay`: full-canvas deterministic grain and/or vignette.
-
-`duotone`, `grain`, `contrast`, and `vignette` are pure `ImageData` transforms. `mosaic` downsamples and enlarges the photo with crisp square blocks, scaled consistently for the preview and export. Template `adjustments` define editor sliders with an `id`, `label`, range, `defaultValue`, optional unit, and a target such as a photo filter or overlay noise. Fields have an `id`, user-facing `label`, and `defaultValue`. Set `type: 'color'` to render a color input.
 
 ## How to add a template
 
